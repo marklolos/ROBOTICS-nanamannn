@@ -1,0 +1,3473 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ECEN 453: Robotics Technology — Finals Mock Exam (Part 1)</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & THEME VARIABLES (High-Contrast Dark Default + Light)
+       ===================================================================== */
+    :root {
+      --bg: #0a0f1e;
+      --bg-elevated: #11192e;
+      --bg-card: #16203a;
+      --bg-input: #0e1629;
+      --bg-hover: #1e2c4f;
+      --border: #253456;
+      --border-strong: #374c7a;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.25);
+
+      --burst-from: #6366f1;
+      --burst-to: #0ea5e9;
+
+      --correct: #10b981;
+      --correct-bg: rgba(16, 185, 129, 0.14);
+      --correct-border: rgba(16, 185, 129, 0.45);
+
+      --partial: #f59e0b;
+      --partial-bg: rgba(245, 158, 11, 0.14);
+      --partial-border: rgba(245, 158, 11, 0.45);
+
+      --wrong: #f43f5e;
+      --wrong-bg: rgba(244, 63, 94, 0.14);
+      --wrong-border: rgba(244, 63, 94, 0.45);
+
+      --flag: #eab308;
+      --flag-bg: rgba(234, 179, 8, 0.16);
+
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-hover: #eef2ff;
+      --border: #dce3ee;
+      --border-strong: #b6c4d9;
+      --text: #0f172a;
+      --text-muted: #52627a;
+      --text-soft: #334155;
+
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.11);
+      --accent-glow: rgba(2, 132, 199, 0.18);
+
+      --burst-from: #4f46e5;
+      --burst-to: #0284c7;
+
+      --correct: #059669;
+      --correct-bg: rgba(5, 150, 105, 0.11);
+      --correct-border: rgba(5, 150, 105, 0.4);
+
+      --partial: #d97706;
+      --partial-bg: rgba(217, 119, 6, 0.11);
+      --partial-border: rgba(217, 119, 6, 0.4);
+
+      --wrong: #e11d48;
+      --wrong-bg: rgba(225, 29, 72, 0.1);
+      --wrong-border: rgba(225, 29, 72, 0.4);
+
+      --flag: #ca8a04;
+      --flag-bg: rgba(202, 138, 4, 0.14);
+
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    }
+
+    /* =====================================================================
+       BASE RESET & MOBILE-FIRST LAYOUT
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 6px;
+      word-break: break-word;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =====================================================================
+       HEADER BAR
+       ===================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-wrap {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      min-width: 42px;
+      min-height: 42px;
+      padding: 0 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .icon-btn.flagged {
+      background: var(--flag-bg);
+      border-color: var(--flag);
+      color: var(--flag);
+    }
+
+    /* =====================================================================
+       DASHBOARD / HOME SCREEN
+       ===================================================================== */
+    .main-view {
+      flex: 1;
+      padding: 16px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.good { color: var(--correct); }
+    .stat-val.bad { color: var(--wrong); }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--burst-from), var(--accent));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    /* 5-Min Burst Hero CTA */
+    .burst-cta {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--burst-from), var(--burst-to));
+      color: #ffffff;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 10px 26px var(--accent-glow);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .burst-title {
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .burst-sub {
+      font-size: 13px;
+      opacity: 0.92;
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .burst-pill {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Topic Filter Pills */
+    .section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 2px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topic-pill {
+      min-height: 38px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+
+    .topic-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Mode / Section Cards */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .sections-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .mode-card {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .mode-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    .mode-card.mistake-card {
+      border-color: var(--wrong-border);
+    }
+
+    .mode-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .mode-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .mode-badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .mode-badge.warn {
+      color: var(--wrong);
+      border-color: var(--wrong-border);
+      background: var(--wrong-bg);
+    }
+
+    .mode-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .mini-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mini-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      background: var(--correct);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .footer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-chip {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .danger-btn {
+      min-height: 40px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--wrong-bg);
+      border: 1px solid var(--wrong-border);
+      color: var(--wrong);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       QUIZ / STUDY VIEW
+       ===================================================================== */
+    .quiz-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    .quiz-subbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quiz-subbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .quiz-meta-stack {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .q-counter {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .topic-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .timer-pill.warn {
+      background: var(--partial-bg);
+      border-color: var(--partial);
+      color: var(--partial);
+    }
+
+    .timer-pill.danger {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: var(--wrong);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .quiz-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .type-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .type-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .status-pill.correct { background: var(--correct-bg); color: var(--correct); border: 1px solid var(--correct-border); }
+    .status-pill.partial { background: var(--partial-bg); color: var(--partial); border: 1px solid var(--partial-border); }
+    .status-pill.incorrect { background: var(--wrong-bg); color: var(--wrong); border: 1px solid var(--wrong-border); }
+
+    .question-stem {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .question-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Inputs */
+    .text-input, .scratchpad {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .text-input:focus, .scratchpad:focus {
+      border-color: var(--accent);
+    }
+
+    .scratchpad {
+      min-height: 76px;
+      resize: vertical;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .btn-primary {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-correct {
+      background: var(--correct-bg);
+      border: 1.5px solid var(--correct);
+      color: var(--correct);
+    }
+
+    .btn-wrong {
+      background: var(--wrong-bg);
+      border: 1.5px solid var(--wrong);
+      color: var(--wrong);
+    }
+
+    .btn-sm {
+      min-height: 40px;
+      padding: 6px 12px;
+      font-size: 13px;
+      min-width: auto;
+      flex: 0 1 auto;
+    }
+
+    /* MCQ & True/False Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tf-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .option-card {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      transition: all 0.15s;
+    }
+
+    .option-card:hover {
+      border-color: var(--accent);
+    }
+
+    .option-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .option-card.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: var(--text);
+    }
+
+    .option-card.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: var(--text);
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-card.correct .opt-letter {
+      background: var(--correct);
+      color: #fff;
+      border-color: var(--correct);
+    }
+
+    .option-card.wrong .opt-letter {
+      background: var(--wrong);
+      color: #fff;
+      border-color: var(--wrong);
+    }
+
+    .tf-btn {
+      min-height: 68px;
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      border: 2px solid var(--border);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .tf-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .tf-btn.correct { border-color: var(--correct); background: var(--correct-bg); color: var(--correct); }
+    .tf-btn.wrong { border-color: var(--wrong); background: var(--wrong-bg); color: var(--wrong); }
+
+    /* Feedback / Rationale Box */
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .feedback-box.correct { border-color: var(--correct-border); background: var(--correct-bg); }
+    .feedback-box.partial { border-color: var(--partial-border); background: var(--partial-bg); }
+    .feedback-box.incorrect { border-color: var(--wrong-border); background: var(--wrong-bg); }
+
+    .feedback-head {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .feedback-answer {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .feedback-detail {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+
+    /* Enumeration Checklist */
+    .enum-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .enum-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .enum-item {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: var(--bg-input);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 54px;
+      transition: all 0.15s;
+    }
+
+    .enum-item.revealed {
+      border-color: var(--border-strong);
+      background: var(--bg-card);
+    }
+
+    .enum-item.recalled {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+    }
+
+    .enum-tap-area {
+      flex: 1;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 30px;
+    }
+
+    .enum-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .enum-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .enum-mask {
+      color: var(--text-muted);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .recall-toggle {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-input);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .enum-item.recalled .recall-toggle {
+      background: var(--correct);
+      border-color: var(--correct);
+      color: #ffffff;
+    }
+
+    .enum-note {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 10px 12px;
+      background: var(--bg-input);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+    }
+
+    /* Problem Solving */
+    .ps-scenario {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+
+    .ps-part {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ps-part-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ps-part-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .ps-pts-badge {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+
+    .ps-part-prompt {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    .ps-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 520px) {
+      .ps-inputs-grid.multi {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+    }
+
+    .ps-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ps-field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .ps-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ps-num-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .ps-num-input:focus { border-color: var(--accent); }
+    .ps-num-input.ok { border-color: var(--correct); background: var(--correct-bg); }
+    .ps-num-input.bad { border-color: var(--wrong); background: var(--wrong-bg); }
+
+    .ps-unit {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .accordion-btn {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .solution-body {
+      background: var(--bg-input);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text-soft);
+      border-left: 3px solid var(--correct);
+      white-space: pre-line;
+    }
+
+    .rubric-box {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rubric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .rubric-row:last-of-type { border-bottom: none; }
+
+    .rubric-label {
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .rubric-pts-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .r-pt-btn {
+      min-width: 44px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .r-pt-btn.active {
+      background: var(--accent-strong);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* =====================================================================
+       STICKY BOTTOM NAVIGATION BAR (Thumb-Friendly >= 48px)
+       ===================================================================== */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 760px;
+      z-index: 45;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(10px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 8px;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .nav-btn {
+      min-height: 48px;
+      border-radius: var(--radius-md);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 10px;
+    }
+
+    .nav-btn.ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+    }
+
+    .nav-btn.ghost:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .nav-btn.action {
+      background: var(--accent-strong);
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       MODAL / DRAWER (Navigator Grid, Reset Confirm, Summary)
+       ===================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 680px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(46px, 1fr));
+      gap: 8px;
+    }
+
+    .nav-tile {
+      height: 44px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 800;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-tile.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-glow);
+    }
+
+    .nav-tile.correct { background: var(--correct-bg); border-color: var(--correct); color: var(--correct); }
+    .nav-tile.partial { background: var(--partial-bg); border-color: var(--partial); color: var(--partial); }
+    .nav-tile.incorrect { background: var(--wrong-bg); border-color: var(--wrong); color: var(--wrong); }
+
+    .nav-tile .flag-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--flag);
+    }
+
+    /* Summary View */
+    .summary-hero {
+      text-align: center;
+      padding: 18px 14px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--burst-from), var(--burst-to));
+      color: #ffffff;
+    }
+
+    .summary-score {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.1;
+      margin: 6px 0;
+    }
+
+    .weak-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .weak-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ===============================================================
+         GLOBAL TOP HEADER (Shown on Dashboard & Summary)
+         =============================================================== -->
+    <header id="homeHeader" class="top-header">
+      <div class="brand-wrap">
+        <span class="brand-kicker">ECEN 453 · Finals Reviewer Part 1</span>
+        <span class="brand-title">Robotics Technology Mock Exam</span>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="icon-btn" aria-label="Toggle Light or Dark Theme">☀️ Light</button>
+      </div>
+    </header>
+
+    <!-- ===============================================================
+         VIEW 1: HOME / DASHBOARD
+         =============================================================== -->
+    <main id="homeView" class="main-view">
+      <!-- Mastery Overview Card -->
+      <section class="card">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="statAnswered" class="stat-val accent">0/120</div>
+            <div class="stat-label">Completed</div>
+          </div>
+          <div class="stat-box">
+            <div id="statAccuracy" class="stat-val good">—</div>
+            <div class="stat-label">Accuracy</div>
+          </div>
+          <div class="stat-box">
+            <div id="statMissed" class="stat-val bad">0</div>
+            <div class="stat-label">Missed / Flagged</div>
+          </div>
+        </div>
+        <div class="progress-meta">
+          <span>Overall Reviewer Mastery</span>
+          <span id="statMasteryPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="masteryFill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <!-- 5-Minute Burst Mode Hero Button -->
+      <button id="startBurstBtn" class="burst-cta">
+        <div>
+          <div class="burst-title">⚡ 5-Min Burst Mode</div>
+          <div id="burstSubText" class="burst-sub">8 prioritized unseen &amp; missed questions across exam formats. Built for transit &amp; short breaks.</div>
+        </div>
+        <span class="burst-pill">5:00 →</span>
+      </button>
+
+      <!-- Topic Filter Pills -->
+      <section>
+        <div class="section-heading">
+          <span>Filter by Topic</span>
+          <span id="topicMatchCount">120 items</span>
+        </div>
+        <div id="topicPills" class="pills-wrap"></div>
+      </section>
+
+      <!-- Mode / Section Selector Cards -->
+      <section>
+        <div class="section-heading">
+          <span>Study by Exam Section</span>
+          <span>Auto-saved offline</span>
+        </div>
+        <div id="sectionsGrid" class="sections-grid"></div>
+      </section>
+
+      <!-- Bottom Preferences & Reset -->
+      <div class="footer-tools">
+        <button id="homeFeedbackToggle" class="toggle-chip">
+          <span id="homeFeedbackIcon">✅</span>
+          <span id="homeFeedbackLabel">Instant Feedback: ON</span>
+        </button>
+        <button id="resetProgressBtn" class="danger-btn">Reset Progress</button>
+      </div>
+    </main>
+
+    <!-- ===============================================================
+         VIEW 2: ACTIVE QUIZ / STUDY SCREEN
+         =============================================================== -->
+    <section id="quizView" class="quiz-view hidden">
+      <div class="quiz-subbar">
+        <div class="quiz-subbar-left">
+          <button id="backHomeBtn" class="icon-btn" aria-label="Back to Home">← Home</button>
+          <div class="quiz-meta-stack">
+            <div class="q-counter">
+              <span id="qIndexLabel">1 / 40</span>
+              <span id="burstBadge" class="hidden" style="color:var(--accent);font-size:11px;">⚡ BURST</span>
+            </div>
+            <div id="qTopicBadge" class="topic-tag">U4 L12 · Page 1</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="burstTimerPill" class="timer-pill hidden">05:00</span>
+          <button id="quizFeedbackToggle" class="icon-btn" title="Toggle Instant Feedback">⚡</button>
+          <button id="flagBtn" class="icon-btn" title="Flag item for review">⚑</button>
+          <button id="navDrawerBtn" class="icon-btn" title="Open Question Grid">▦</button>
+        </div>
+      </div>
+
+      <div id="quizBody" class="quiz-body"></div>
+
+      <!-- Sticky Thumb-Friendly Bottom Bar -->
+      <div class="bottom-bar">
+        <button id="prevBtn" class="nav-btn ghost">← Prev</button>
+        <button id="midActionBtn" class="nav-btn action">Check</button>
+        <button id="nextBtn" class="nav-btn ghost">Next →</button>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         VIEW 3: SESSION / BURST SUMMARY SCREEN
+         =============================================================== -->
+    <section id="summaryView" class="main-view hidden"></section>
+  </div>
+
+  <!-- =================================================================
+       MODAL: QUESTION NAVIGATOR DRAWER
+       ================================================================= -->
+  <div id="navModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <span id="navModalTitle" class="modal-title">Question Navigator</span>
+        <button id="closeNavModal" class="icon-btn">✕ Close</button>
+      </div>
+      <div class="legend-row">
+        <span><span class="legend-dot" style="background:var(--correct)"></span>Correct</span>
+        <span><span class="legend-dot" style="background:var(--partial)"></span>Partial</span>
+        <span><span class="legend-dot" style="background:var(--wrong)"></span>Missed</span>
+        <span><span class="legend-dot" style="background:var(--border-strong)"></span>Unseen</span>
+        <span><span class="legend-dot" style="background:var(--flag);border-radius:50%"></span>Flagged</span>
+      </div>
+      <div id="navGrid" class="nav-grid"></div>
+      <div class="btn-row">
+        <button id="viewSummaryFromNav" class="btn btn-secondary">📊 Session Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       MODAL: RESET PROGRESS CONFIRMATION (Never uses window.confirm)
+       ================================================================= -->
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:420px;">
+      <div class="modal-head">
+        <span class="modal-title">Reset All Progress?</span>
+        <button id="cancelResetBtn" class="icon-btn">✕</button>
+      </div>
+      <p style="margin:0;font-size:14.5px;color:var(--text-soft);">
+        This will clear all saved scores, checklist marks, problem-solving inputs, and flagged items on this device. This cannot be undone.
+      </p>
+      <div class="btn-row">
+        <button id="cancelResetBtn2" class="btn btn-secondary">Keep Progress</button>
+        <button id="confirmResetBtn" class="btn btn-wrong">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* =====================================================================
+       1. COMPLETE VERBATIM QUESTION BANK (120 ITEMS FROM REVIEWER PART 1)
+       ===================================================================== */
+    const TOPICS = [
+      { key: "all", label: "All Topics" },
+      { key: "u4", label: "U4 L12 Actuators" },
+      { key: "u5", label: "U5 L13-14 Control Systems" },
+      { key: "u6_iot", label: "U6 L15 IoT & Data Value" },
+      { key: "u6_ds", label: "U6 L16 Data Science & Prep" },
+      { key: "u6_ai", label: "U6 L17-18 Industry 4.0 & AI" }
+    ];
+
+    const TOPIC_LABELS = Object.fromEntries(TOPICS.map(t => [t.key, t.label]));
+
+    // ---------------- SECTION 1: IDENTIFICATION (40 ITEMS) ----------------
+    const IDENTIFICATION_ITEMS = [
+      { id: "id-1", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "The mechanism that enables a robot to move and perform physical tasks by converting energy into mechanical motion; serves as the 'muscles' of a robot.", answer: "Robot actuation system", aliases: ["actuation system", "actuator", "robot actuator", "actuators"] },
+      { id: "id-2", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "A unit transmitting information and receiving instructions from a remote operator.", answer: "Communicator", aliases: ["robot communicator"] },
+      { id: "id-3", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "The central computer that integrates the activity of several microprocessors; the 'brain' of the robot.", answer: "Control Computer / Controller", aliases: ["controller", "control computer", "control computer controller", "brain"] },
+      { id: "id-4", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "The device at the end of the manipulator's arm that performs the actual work (e.g., grippers, hooks, scoops).", answer: "End Effectors", aliases: ["end effector", "hands", "end effectors hands"] },
+      { id: "id-5", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "A mechanism consisting of several segments or arms that provide motion to move the tool or part into the proper position.", answer: "Manipulator", aliases: ["arm", "manipulator arm", "manipulators"] },
+      { id: "id-6", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "Typically a transducer whose inputs are physical phenomena and whose outputs are electronic signals; serves as the 'eye' of the robot.", answer: "Sensor", aliases: ["sensors", "sensor eye"] },
+      { id: "id-7", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "A type of robot actuator in which the shaft moves only in a straight line.", answer: "Linear Actuator", aliases: ["linear actuators", "linear"] },
+      { id: "id-8", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "A type of robot actuator in which the shaft rotates around an axis.", answer: "Rotary Actuator", aliases: ["rotary actuators", "rotary"] },
+      { id: "id-9", type: "id", topic: "u4", ref: "U4 L12 · Page 1", prompt: "Robot drive system used in robots handling heavy loads, offering high force, speed, and accuracy using a cylinder-and-piston arrangement with fluid.", answer: "Hydraulic Drive", aliases: ["hydraulic actuator", "hydraulic", "hydraulic actuators", "hydraulic drive system"] },
+      { id: "id-10", type: "id", topic: "u4", ref: "U4 L12 · Page 2", prompt: "Robot drive system that uses compressed air instead of hydraulic fluid; common in small robots for fast pick-and-place operations.", answer: "Pneumatic Drive", aliases: ["pneumatic actuator", "pneumatic", "pneumatic actuators", "pneumatic drive system"] },
+      { id: "id-11", type: "id", topic: "u4", ref: "U4 L12 · Page 2", prompt: "Robot drive system that converts electrical energy into linear or rotary motion; mostly DC actuators used in light-duty precision applications.", answer: "Electric Drive", aliases: ["electric actuator", "electric", "electric actuators", "electric drive system"] },
+      { id: "id-12", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "A set of devices and algorithms designed to manage, regulate, and direct the behavior of other systems or processes to achieve a desired output.", answer: "Control System", aliases: ["control systems"] },
+      { id: "id-13", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "A subsystem that converts the form of the input to that used by the controller.", answer: "Input Transducer", aliases: ["input transducers"] },
+      { id: "id-14", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "A piece of equipment or a set of machines functioning together to perform a particular operation; the system to be controlled.", answer: "Plant", aliases: ["plants", "process", "process or plant", "system plant"] },
+      { id: "id-15", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "Signals that tend to adversely affect the value of a system's output.", answer: "Disturbances", aliases: ["disturbance"] },
+      { id: "id-16", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "Control system block diagram component that yields the algebraic sum of input signals using associated signs.", answer: "Summing Junction", aliases: ["summing junctions"] },
+      { id: "id-17", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "The result of subtracting the output signal from the input signal at the summing junction in a closed-loop system.", answer: "Actuating Signal", aliases: ["error", "actuating signal error", "error signal"] },
+      { id: "id-18", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "The return path from the output back to the summing junction in a closed-loop system.", answer: "Feedback Path", aliases: ["feedback"] },
+      { id: "id-19", type: "id", topic: "u5", ref: "U5 L13 · Page 3", prompt: "A system that maintains a prescribed relationship between the output and the reference input by comparing them and using the difference as a control mechanism.", answer: "Closed-Loop Control System", aliases: ["closed-loop system", "closed loop system", "closed loop control system", "feedback control system", "closed-loop"] },
+      { id: "id-20", type: "id", topic: "u5", ref: "U5 L14 · Page 4", prompt: "In robot control terminology, the true output produced by a robotic system (symbol: x).", answer: "State", aliases: ["state x", "true state"] },
+      { id: "id-21", type: "id", topic: "u5", ref: "U5 L14 · Page 4", prompt: "In robot control terminology, the onboard sensor approximation of the true state (symbol: y).", answer: "Estimate", aliases: ["estimate y", "estimated state"] },
+      { id: "id-22", type: "id", topic: "u5", ref: "U5 L14 · Page 4", prompt: "In robot control terminology, the target goal state we wish to achieve (symbol: r).", answer: "Reference", aliases: ["reference r", "reference state", "reference input"] },
+      { id: "id-23", type: "id", topic: "u5", ref: "U5 L14 · Page 4", prompt: "In robot control terminology, the stimulus or output produced by the controller to drive the actuators (symbol: u).", answer: "Control Signal", aliases: ["control signal u"] },
+      { id: "id-24", type: "id", topic: "u5", ref: "U5 L14 · Page 4", prompt: "How the robotic system behaves under non-static conditions, influenced by environmental factors like floor surfaces, air drag, and slopes.", answer: "Dynamics", aliases: ["system plant", "dynamics system plant", "system dynamics"] },
+      { id: "id-25", type: "id", topic: "u5", ref: "U5 L14 · Page 4", prompt: "The desired controller characteristic where controllers adapt seamlessly to unexpected changes in the robot's environment.", answer: "Robustness", aliases: ["robust"] },
+      { id: "id-26", type: "id", topic: "u6_iot", ref: "U6 L15 · Page 5", prompt: "The person who coined the term 'Internet of Things' in 1999.", answer: "Kevin Ashton", aliases: ["ashton"] },
+      { id: "id-27", type: "id", topic: "u6_iot", ref: "U6 L15 · Page 6", prompt: "The person quoted as saying: 'Data is the new oil; we need to find it, extract it, refine it, distribute it and monetize it.'", answer: "David Buckingham", aliases: ["buckingham"] },
+      { id: "id-28", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 7", prompt: "Raw facts, figures, symbols, or observations collected from various sources that have not been interpreted or analyzed.", answer: "Data", aliases: ["raw data"] },
+      { id: "id-29", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 7", prompt: "Data that has been interpreted and manipulated and now has some meaningful inference for the users (Data + Structure + Context + Meaning).", answer: "Information", aliases: [] },
+      { id: "id-30", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 7", prompt: "A nominal variable with categories falling in an ordered list (e.g., small, medium, large, or customer satisfaction scales).", answer: "Ordinal Data", aliases: ["ordinal", "ordinal variable", "ordinal feature"] },
+      { id: "id-31", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "Data about data, or information about the attributes of a data point or dataset, such as file names, authors, creation dates, or data types.", answer: "Metadata", aliases: ["meta data"] },
+      { id: "id-32", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "The 5V property of Big Data that refers to the certainty and correctness in the data we work with.", answer: "Veracity", aliases: [] },
+      { id: "id-33", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "Data type that blends elements of structured and unstructured data, such as XML files and JSON objects.", answer: "Semi-structured data", aliases: ["semi-structured", "semistructured", "semi structured data", "semi structured"] },
+      { id: "id-34", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "Interdisciplinary field of scientific methods, processes, algorithms, and systems to find, extract, refine, and monetize knowledge or insights from data.", answer: "Data Mining", aliases: ["data science"] },
+      { id: "id-35", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 9", prompt: "The practice of designing and building systems for the aggregation, storage, and analysis of data at scale.", answer: "Data Engineering", aliases: [] },
+      { id: "id-36", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 10", prompt: "The process of replacing missing or incomplete data in a dataset with substituted values (e.g., using mean, median, or mode).", answer: "Imputation", aliases: ["data imputation"] },
+      { id: "id-37", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 11", prompt: "Grouping a set of numerical values together into a smaller number of bins (e.g., grouping age into 0–5, 6–10, 11–15).", answer: "Data Binning", aliases: ["binning"] },
+      { id: "id-38", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "A dimensionality reduction technique that creates new, uncorrelated features (principal components) by combining existing features.", answer: "Principal Component Analysis", aliases: ["pca", "principal component analysis pca"] },
+      { id: "id-39", type: "id", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "A bar plot used to visualize the variance explained by each principal component in PCA.", answer: "Scree Plot", aliases: ["scree"] },
+      { id: "id-40", type: "id", topic: "u6_ai", ref: "U6 L18 · Page 15", prompt: "The driverless car developed by Dr. Marcelo Ang of NU, SG.", answer: "SCOT", aliases: [] }
+    ];
+
+    // ---------------- SECTION 2: ENUMERATION (25 ITEMS) ----------------
+    const ENUMERATION_ITEMS = [
+      {
+        id: "en-1", type: "enum", topic: "u4", ref: "U4 L12 · Page 1",
+        prompt: "Enumerate the 7 Components of a Robot.",
+        items: [
+          "Communicator",
+          "Control Computer / Controller (Brain)",
+          "End Effectors (Hands)",
+          "Manipulator (Arm)",
+          "Power Supply",
+          "Sensor (Eye)",
+          "Actuator (Muscles)"
+        ]
+      },
+      {
+        id: "en-2", type: "enum", topic: "u4", ref: "U4 L12 · Page 1",
+        prompt: "Enumerate the 2 Types of Robot Actuators based on shaft motion AND the 3 Robot Drive Systems.",
+        items: [
+          "Linear Actuators (shaft moves only in a straight line)",
+          "Rotary Actuators (shaft rotates around an axis)",
+          "Hydraulic Drive",
+          "Pneumatic Drive",
+          "Electric Drive"
+        ]
+      },
+      {
+        id: "en-3", type: "enum", topic: "u4", ref: "U4 L12 · Page 1",
+        prompt: "Enumerate the 9 Advantages of a Hydraulic Drive.",
+        items: [
+          "Easy to control and accurate",
+          "Simpler and easier to maintain",
+          "Constant torque or force regardless of speed changes",
+          "Easy to spot leakages in the system",
+          "Less noise",
+          "Great force capability",
+          "Strong holding strength when stopped (will not sag)",
+          "Safe in flammable environments such as paint shops",
+          "Accurate servo-type positioning and velocity control"
+        ]
+      },
+      {
+        id: "en-4", type: "enum", topic: "u4", ref: "U4 L12 · Page 1",
+        prompt: "Enumerate the 5 Disadvantages of a Hydraulic Drive.",
+        items: [
+          "Proper maintenance required",
+          "Heavy, requiring large floor space and support",
+          "High initial and operating costs",
+          "Leakage creates environmental and maintenance problems",
+          "Wrong hydraulic fluid can damage components"
+        ]
+      },
+      {
+        id: "en-5", type: "enum", topic: "u4", ref: "U4 L12 · Page 2",
+        prompt: "Enumerate the 4 Advantages and 4 Disadvantages of a Pneumatic Drive.",
+        items: [
+          "Advantage: Clean and eco-friendly",
+          "Advantage: Inexpensive; lower initial and operating costs",
+          "Advantage: Safe and easy to operate",
+          "Advantage: Quick response",
+          "Disadvantage: Noisy operation",
+          "Disadvantage: Lack of precision controls",
+          "Disadvantage: Sensitive to vibrations",
+          "Disadvantage: Weak force capability"
+        ]
+      },
+      {
+        id: "en-6", type: "enum", topic: "u4", ref: "U4 L12 · Page 2",
+        prompt: "Enumerate the 7 Advantages and 3 Disadvantages of an Electric Drive (exact reviewer list).",
+        items: [
+          "Advantage: Lower initial and operating cost compared to hydraulic and pneumatic drives",
+          "Advantage: Less force capability compared to hydraulic systems (listed under Advantages in reviewer)",
+          "Advantage: Highest precision among actuator types",
+          "Advantage: Easily networked and programmable with diagnostic feedback",
+          "Advantage: Full control over motion profiles with encoder support",
+          "Advantage: Less noise compared to hydraulic and pneumatic systems",
+          "Advantage: Environmentally clean (no fluid leaks)",
+          "Disadvantage: Not suitable for all environments",
+          "Disadvantage: Prone to overheating, wear, and tear",
+          "Disadvantage: Fixed parameters (torque, speed require actuator replacement)"
+        ]
+      },
+      {
+        id: "en-7", type: "enum", topic: "u4", ref: "U4 L12 · Page 2",
+        prompt: "Enumerate the 8 Examples of Electric Actuators shown in Figure 5.",
+        items: [
+          "DC Motor",
+          "DC Gear Motor",
+          "RC Servo motor",
+          "Stepper motor",
+          "BLDC Motor",
+          "Smart Servo motors",
+          "Harmonic drives",
+          "Linear electric actuator"
+        ],
+        note: "Bonus from Fig. 2 Pneumatic Actuator Section View (Page 2): Cap-end port, Tie rod, Rod-end port, Piston, Barrel, Piston rod."
+      },
+      {
+        id: "en-8", type: "enum", topic: "u5", ref: "U5 L13 · Page 3",
+        prompt: "Enumerate the 7 Control System Components & Parts AND the 2 Outstanding Features of Open-Loop Systems.",
+        items: [
+          "Input (Reference)",
+          "Input Transducers",
+          "Controller",
+          "Process or Plant",
+          "Disturbances",
+          "Summing Junctions",
+          "Output (Controlled Variable)",
+          "Open-Loop Feature 1: Calibration Accuracy",
+          "Open-Loop Feature 2: Stability"
+        ]
+      },
+      {
+        id: "en-9", type: "enum", topic: "u5", ref: "U5 L13 · Page 3",
+        prompt: "Enumerate the 6 Characteristics of Feedback in a Closed-Loop System.",
+        items: [
+          "Increased accuracy",
+          "Tendency toward oscillation or instability",
+          "Reduced sensitivity of the output-to-input ratio regarding system parameter variations",
+          "Reduced effects of nonlinearities",
+          "Reduced effects of external disturbances or noise",
+          "Increased bandwidth (better frequency response to input variations)"
+        ]
+      },
+      {
+        id: "en-10", type: "enum", topic: "u5", ref: "U5 L14 · Page 4",
+        prompt: "Enumerate the 5 Desired Characteristics of Controllers.",
+        items: [
+          "Error Reduction (minimize error close to zero e ≈ 0, bring estimates to reference y ≈ r)",
+          "Robustness (adapt seamlessly to unexpected changes in the robot's environment)",
+          "Stability (remain stable and never go out of control)",
+          "Smoothness (movements and transitions must be smooth)",
+          "Responsiveness (fast enough to reach reference levels within a satisfactory timeframe)"
+        ]
+      },
+      {
+        id: "en-11", type: "enum", topic: "u6_iot", ref: "U6 L15 · Page 5",
+        prompt: "Enumerate the 4 AI Applications in Robotics AND the 4 Internet of Things (IoT) Potentials.",
+        items: [
+          "AI in Robotics: Autonomous navigation",
+          "AI in Robotics: Object recognition",
+          "AI in Robotics: Predictive maintenance",
+          "AI in Robotics: Human-robot interaction",
+          "IoT Potential: Consumer",
+          "IoT Potential: Business",
+          "IoT Potential: City Level",
+          "IoT Potential: State Level"
+        ]
+      },
+      {
+        id: "en-12", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 7",
+        prompt: "Enumerate the 4 Types of Data Representation, 3 Datasets in Machine Learning, and 3 Forms of Data.",
+        items: [
+          "Representation: Text Representation",
+          "Representation: Graphics Representation",
+          "Representation: Sound Representation",
+          "Representation: Moving Images Representation",
+          "ML Dataset: Training Data",
+          "ML Dataset: Validation Data",
+          "ML Dataset: Testing Data",
+          "Form: Numeric Data",
+          "Form: Categorical Data (Nominal)",
+          "Form: Ordinal Data"
+        ]
+      },
+      {
+        id: "en-13", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 8",
+        prompt: "Enumerate the 5 Properties of Big Data (5Vs).",
+        items: [
+          "Volume (scale of data; huge amounts generated each millisecond)",
+          "Variety (different forms of data: healthcare, images, videos, audio clippings)",
+          "Velocity (rate of data streaming and generation)",
+          "Value (meaningfulness of data in terms of information researchers can infer)",
+          "Veracity (certainty and correctness in the data we work with)"
+        ]
+      },
+      {
+        id: "en-14", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 8",
+        prompt: "Enumerate the 6 Most Common Types of Data.",
+        items: [
+          "Quantitative data",
+          "Qualitative data",
+          "Structured data",
+          "Unstructured data",
+          "Semi-structured data",
+          "Metadata"
+        ]
+      },
+      {
+        id: "en-15", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 8",
+        prompt: "Enumerate the 6 Steps of the Data Science Workflow (in chronological order).",
+        items: [
+          "Problem Statement (What problem are you trying to solve?)",
+          "Data Collection (What data do you need to solve it?)",
+          "Data Exploration and Preprocessing (How should you clean your data so your model can use it?)",
+          "Modelling (Build a model to solve your problem?)",
+          "Validation (Did I solve the problem?)",
+          "Decision Making and Deployment (Communicate to stakeholders or put into production?)"
+        ]
+      },
+      {
+        id: "en-16", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 9",
+        prompt: "Enumerate the 4 Methods of Data Acquisition (according to the US Geological Survey) AND the 4 Data Acquisition Challenges.",
+        items: [
+          "Method: Collecting new data",
+          "Method: Converting or transforming legacy data",
+          "Method: Sharing or exchanging data",
+          "Method: Purchasing data",
+          "Challenge: Data privacy and security",
+          "Challenge: Data quality",
+          "Challenge: Data compatibility",
+          "Challenge: Business needs vs. costs"
+        ]
+      },
+      {
+        id: "en-17", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 9",
+        prompt: "Enumerate the 8 Common Data Sources.",
+        items: [
+          "Business applications (ERP, CRM)",
+          "Social media",
+          "Open data",
+          "Public data",
+          "Transactional data",
+          "Surveys",
+          "Web analytics",
+          "IoT devices"
+        ]
+      },
+      {
+        id: "en-18", type: "enum", topic: "u6_ds", ref: "U6 L16 · Pages 9–10",
+        prompt: "Enumerate the 5 Steps of Data Preparation AND the 4 Core Steps of Data Wrangling.",
+        items: [
+          "Data Prep: Import Libraries",
+          "Data Prep: Load and Explore Dataset",
+          "Data Prep: Data Wrangling",
+          "Data Prep: Data Pre-processing",
+          "Data Prep: Feature Selection",
+          "Wrangling: Missing values analysis",
+          "Wrangling: Handling missing values",
+          "Wrangling: Duplicate detection",
+          "Wrangling: Outlier detection"
+        ]
+      },
+      {
+        id: "en-19", type: "enum", topic: "u6_ds", ref: "U6 L16 · Pages 10–11",
+        prompt: "Enumerate the 4 Outlier Detection Methods AND the 4 Ways to Deal with Missing Data in Python.",
+        items: [
+          "Outlier: IQR (Interquartile Range) Method",
+          "Outlier: Z-Score (|z| > 3)",
+          "Outlier: Isolation Forest",
+          "Outlier: Visual Inspection (box plots)",
+          "Missing Data: Check with the data collection source",
+          "Missing Data: Drop the missing values (dropna())",
+          "Missing Data: Replace the missing values (fillna() / replace())",
+          "Missing Data: Leave it as missing data"
+        ]
+      },
+      {
+        id: "en-20", type: "enum", topic: "u6_ds", ref: "U6 L16 · Pages 11–12",
+        prompt: "Enumerate the 4 Categorical Encoding Methods AND the 5 Feature Scaling / Normalization Methods.",
+        items: [
+          "Encoding: Label Encoding (ordinal)",
+          "Encoding: One-Hot Encoding (nominal; pd.get_dummies())",
+          "Encoding: Ordinal Encoding (custom ordering)",
+          "Encoding: Target Encoding (based on target variable)",
+          "Scaling: Simple Feature Scaling (divide by max, [0,1])",
+          "Scaling: Min-Max / MinMaxScaler (fixed range [0,1])",
+          "Scaling: Z-Score (Standard Score) / StandardScaler (μ=0, σ=1)",
+          "Scaling: RobustScaler (robust to outliers)",
+          "Scaling: MaxAbsScaler (range [-1,1])"
+        ]
+      },
+      {
+        id: "en-21", type: "enum", topic: "u6_ds", ref: "U6 L16 · Page 12",
+        prompt: "Enumerate the 3 Benefits of Feature Selection AND the 3 Main Types of Feature Selection (with examples).",
+        items: [
+          "Benefit: Reduces Overfitting",
+          "Benefit: Improves Accuracy",
+          "Benefit: Reduces Training Time",
+          "Type: Filter Methods (Correlation, SelectKBest/f_classif, Chi-square, ANOVA, Mutual Information, Variance Thresholding)",
+          "Type: Wrapper Methods (Forward Selection, Backward Elimination, Recursive Feature Elimination / RFE)",
+          "Type: Embedded Methods (Lasso L1, Ridge L2, Tree-based Feature Importance / Random Forest / XGBoost)"
+        ]
+      },
+      {
+        id: "en-22", type: "enum", topic: "u6_ai", ref: "U6 L17 · Page 13",
+        prompt: "Enumerate the 4 Industrial Revolutions (with years & key drivers) AND the 9 Pillars of Industry 4.0.",
+        items: [
+          "Industry 1.0 (1784): Mechanization, steam power, weaving loom",
+          "Industry 2.0 (1870): Mass production, assembly line, electrical energy",
+          "Industry 3.0 (1969): Automation, computers and electronics",
+          "Industry 4.0 (Today): Cyber-physical systems, Internet of Things (IoT), networks",
+          "Pillar 1: Autonomous Robots",
+          "Pillar 2: Simulation (Digital Twin)",
+          "Pillar 3: Cloud Computing",
+          "Pillar 4: 3D Printing (Additive Manufacturing)",
+          "Pillar 5: Augmented Reality",
+          "Pillar 6: Big Data Analytics",
+          "Pillar 7: Internet of Things",
+          "Pillar 8: Cyber Security",
+          "Pillar 9: System Integration"
+        ]
+      },
+      {
+        id: "en-23", type: "enum", topic: "u6_ai", ref: "U6 L17 · Page 14",
+        prompt: "Enumerate the 11 Pillars of Technological Advancement (Figure 22).",
+        items: [
+          "Autonomous Robot",
+          "Simulation & Augmented Reality",
+          "Horizontal & Vertical Integration",
+          "Industrial Internet of Things",
+          "Cybersecurity",
+          "Artificial Intelligence",
+          "New Business Models",
+          "Cloud",
+          "Additive Manufacturing",
+          "Supply Chain",
+          "Big Data Analytics"
+        ]
+      },
+      {
+        id: "en-24", type: "enum", topic: "u6_ai", ref: "U6 L18 · Pages 14–15",
+        prompt: "Enumerate the 5 Core Components of Intelligence AND the Top 5 of the 10 AI Applications That Could Change Health Care (with 2026 potential values).",
+        items: [
+          "Intelligence: Reasoning",
+          "Intelligence: Learning",
+          "Intelligence: Problem Solving",
+          "Intelligence: Perception",
+          "Intelligence: Linguistic Intelligence",
+          "Healthcare #1: Robot-assisted surgery ($40B)",
+          "Healthcare #2: Virtual nursing assistants ($20B)",
+          "Healthcare #3: Administrative workflow ($18B)",
+          "Healthcare #4: Fraud detection ($17B)",
+          "Healthcare #5: Dosage error reduction ($16B)"
+        ],
+        note: "Remaining 5 Healthcare AI applications (Page 15): Connected machines ($14B), Clinical trial participation ($13B), Preliminary diagnosis ($5B), Automated image diagnosis ($3B), Cybersecurity ($2B)."
+      },
+      {
+        id: "en-25", type: "enum", topic: "u6_ai", ref: "U6 L18 · Page 16",
+        prompt: "Enumerate the 5 Sectors and Specific Industry Applications from Engr. Marife Rosales's Presentation (Page 16).",
+        items: [
+          "Medical: Vital Signs Evaluator and Blood Type Identification using Deep Learning for Blood Donation; Computer-Based Blood Type Identification Using Image Processing and Machine Learning Algorithm",
+          "Human Resources Department: Prediction of Employee Attrition",
+          "Farming: Python Based Defect Classification of Theobroma Cacao Bean using Fine-Tuned Visual Geometry Group 16",
+          "Aquaculture: Oreochromis niloticus Growth Performance Analysis Using Pixel Transformation and Pattern Recognition; Faster R-CNN based Fish Detector for Smart Aquaculture System",
+          "Water Quality Monitoring: Website for Remote Monitoring (http://intsda.mariferosales.com/)"
+        ]
+      }
+    ];
+
+    // ---------------- SECTION 3: PROBLEM SOLVING (5 MULTI-PART PROBLEMS) ----------------
+    const PROBLEM_SOLVING_ITEMS = [
+      {
+        id: "ps-1", type: "ps", topic: "u4", ref: "U4 L12 · Page 1",
+        title: "Problem 1: Hydraulic Actuator Force Multiplication (Figure 1)",
+        totalPoints: 15,
+        scenario: "Figure 1 in the reviewer shows a Hydraulic Actuator cylinder-and-piston arrangement where the Left Cylinder has Area A₁ = 1 sq.cm and the Right Cylinder has Area A₂ = 10 sq.cm. Suppose a pump applies an input force F₁ = 45 N on the left cylinder.",
+        parts: [
+          {
+            key: "a", label: "Part (a)", points: 3,
+            prompt: "Calculate the hydraulic fluid pressure P transmitted through the system (in N/cm²).",
+            inputs: [{ id: "p", label: "Pressure P", unit: "N/cm²", expected: 45, tol: 0.05 }],
+            solution: "P = F₁ / A₁ = 45 N / 1 cm² = 45 N/cm² (or 450,000 Pa)."
+          },
+          {
+            key: "b", label: "Part (b)", points: 4,
+            prompt: "Calculate the resulting output force F₂ exerted by the right piston (in N).",
+            inputs: [{ id: "f2", label: "Output Force F₂", unit: "N", expected: 450, tol: 0.1 }],
+            solution: "Since pressure is transmitted equally (F₁ / A₁ = F₂ / A₂):\nF₂ = P × A₂ = 45 N/cm² × 10 cm² = 450 N (a 10× force multiplication)."
+          },
+          {
+            key: "c", label: "Part (c)", points: 4,
+            prompt: "If the robot manipulator must handle a heavy load requiring F₂ = 600 N at the right piston, what minimum input force F₁ (in N) must be applied at the left cylinder?",
+            inputs: [{ id: "f1", label: "Minimum Input Force F₁", unit: "N", expected: 60, tol: 0.1 }],
+            solution: "F₁ = F₂ × (A₁ / A₂) = 600 N × (1 / 10) = 60 N."
+          },
+          {
+            key: "d", label: "Part (d)", points: 4,
+            prompt: "Based word-for-word on U4 L12, list 4 advantages of using a Hydraulic Drive for this heavy-load industrial robot (e.g., paint shop or heavy lifting).",
+            inputs: [],
+            scratchpadPlaceholder: "Type 4 hydraulic advantages from memory (optional)...",
+            solution: "Any 4 of the exact advantages listed on Page 1:\n• Great force capability\n• Strong holding strength when stopped (will not sag)\n• Constant torque or force regardless of speed changes\n• Safe in flammable environments such as paint shops\n• Easy to control and accurate\n• Accurate servo-type positioning and velocity control\n• Easy to spot leakages in the system\n• Less noise\n• Simpler and easier to maintain"
+          }
+        ]
+      },
+      {
+        id: "ps-2", type: "ps", topic: "u5", ref: "U5 L13–L14 · Pages 3–4",
+        title: "Problem 2: Closed-Loop Self-Driving Robot Cruise Controller",
+        totalPoints: 15,
+        scenario: "A self-driving robot uses a closed-loop cruise controller (L14 practical example). The desired target speed is Reference r = 12.0 m/s, the robot's true physical speed is State x = 9.8 m/s, and the wheel encoder reports an Estimate y = 9.5 m/s. The controller generates a Control Signal (motor voltage) given by u = 2.5 × e (in Volts).",
+        parts: [
+          {
+            key: "a", label: "Part (a)", points: 4,
+            prompt: "Compute the Actuating Signal / Error e at the summing junction (in m/s).",
+            inputs: [{ id: "e", label: "Error e", unit: "m/s", expected: 2.5, tol: 0.02 }],
+            solution: "Error is the mathematical difference between the reference and the estimate:\ne = r − y = 12.0 − 9.5 = 2.5 m/s."
+          },
+          {
+            key: "b", label: "Part (b)", points: 3,
+            prompt: "Compute the Control Signal u (motor voltage in V) sent to the robot's actuator.",
+            inputs: [{ id: "u", label: "Control Signal u", unit: "V", expected: 6.25, tol: 0.02 }],
+            solution: "u = 2.5 × e = 2.5 × 2.5 = 6.25 V."
+          },
+          {
+            key: "c", label: "Part (c)", points: 4,
+            prompt: "Compute the sensor estimation error |x − y| (in m/s) and state the two mathematical conditions of the Engineering Goal in L14.",
+            inputs: [{ id: "est", label: "Sensor Error |x − y|", unit: "m/s", expected: 0.3, tol: 0.02 }],
+            scratchpadPlaceholder: "State the two Engineering Goal conditions...",
+            solution: "• |x − y| = |9.8 − 9.5| = 0.3 m/s (well-calibrated sensors ensure y ≈ x).\n• Engineering Goal (Page 4): Design a controller that reacts and produces a control signal u such that e ≈ 0 and x ≈ r."
+          },
+          {
+            key: "d", label: "Part (d)", points: 4,
+            prompt: "Suppose the robot suddenly transitions from concrete onto a sloped wooden surface with higher air drag. Name the L14 term for these environmental effects, name the desired controller characteristic that handles unexpected environmental changes, and explain why an Open-Loop system would fail here.",
+            inputs: [],
+            scratchpadPlaceholder: "Write the L14 term, controller characteristic, and open-loop limitation...",
+            solution: "• Environmental effects term: Dynamics (System Plant).\n• Desired controller characteristic: Robustness (adapt seamlessly to unexpected changes in the robot's environment).\n• Why Open-Loop fails (Page 3): An open-loop system operates purely on a time basis, neither measures nor feeds back the output for comparison with the input, and cannot compensate for disturbances."
+          }
+        ]
+      },
+      {
+        id: "ps-3", type: "ps", topic: "u6_ds", ref: "U6 L16 · Pages 10–11",
+        title: "Problem 3: Data Wrangling — Median Imputation, IQR Outliers & Z-Score",
+        totalPoints: 15,
+        scenario: "You are wrangling a medical dataset (heart_disease.csv) with a numerical column `chol` containing 10 entries (9 valid values + 1 missing NaN): [180, 200, 210, 220, 230, 240, 250, 260, 410, NaN].",
+        parts: [
+          {
+            key: "a", label: "Part (a)", points: 3,
+            prompt: "Apply the reviewer's recommended imputation strategy for numerical features with potential outliers to replace NaN. What numerical value replaces NaN, and why is this measure preferred?",
+            inputs: [{ id: "med", label: "Imputed Value", unit: "", expected: 230, tol: 0.01 }],
+            scratchpadPlaceholder: "Why is this measure preferred?",
+            solution: "Use the Median of the 9 sorted valid values: the 5th value is 230.\nPer Page 10: Median is preferred for numerical features because it is robust to outliers."
+          },
+          {
+            key: "b", label: "Part (b)", points: 4,
+            prompt: "Using the imputed 10-value dataset [180, 200, 210, 220, 230, 230, 240, 250, 260, 410] where Q1 (25%) = 212.5 and Q3 (75%) = 247.5, compute the IQR, Lower Bound, and Upper Bound using the exact formulas on Page 10.",
+            inputs: [
+              { id: "iqr", label: "IQR", unit: "", expected: 35, tol: 0.05 },
+              { id: "lb", label: "Lower Bound", unit: "", expected: 160, tol: 0.05 },
+              { id: "ub", label: "Upper Bound", unit: "", expected: 300, tol: 0.05 }
+            ],
+            solution: "• IQR = Q3 (75%) − Q1 (25%) = 247.5 − 212.5 = 35\n• Lower Bound = Q1 − 1.5 × IQR = 212.5 − 1.5(35) = 212.5 − 52.5 = 160\n• Upper Bound = Q3 + 1.5 × IQR = 247.5 + 1.5(35) = 247.5 + 52.5 = 300"
+          },
+          {
+            key: "c", label: "Part (c)", points: 4,
+            prompt: "Based on your bounds, which data point(s) are flagged as outliers, and why might a data scientist still choose to retain it in medical data?",
+            inputs: [{ id: "out", label: "Flagged Outlier Value", unit: "", expected: 410, tol: 0.01 }],
+            scratchpadPlaceholder: "Why might it be retained in medical data?",
+            solution: "• 410 > 300 (Upper Bound), so 410 is an outlier (180 is above 160, so there are no lower outliers).\n• Per Page 11: Outliers are sometimes retained because they may represent valid extreme cases (such as in medical data)."
+          },
+          {
+            key: "d", label: "Part (d)", points: 4,
+            prompt: "In a separate sensor dataset with mean μ = 50 and standard deviation σ = 5, compute the Z-score for reading x = 68 and determine if it is an outlier using the reviewer's Z-score threshold.",
+            inputs: [{ id: "z", label: "Z-Score (z)", unit: "", expected: 3.6, tol: 0.02 }],
+            scratchpadPlaceholder: "Is it an outlier? Cite the threshold...",
+            solution: "• z = (x − μ) / σ = (68 − 50) / 5 = 18 / 5 = 3.6.\n• Since |z| = 3.6 > 3, it IS identified as an outlier (Page 10: Z-Score identifies outliers where |z| > 3)."
+          }
+        ]
+      },
+      {
+        id: "ps-4", type: "ps", topic: "u6_ds", ref: "U6 L16 · Pages 10–12",
+        title: "Problem 4: Feature Scaling, Normalization & Stratified Train-Test Split",
+        totalPoints: 14,
+        scenario: "During Data Pre-processing, a numerical feature `age` has values [20, 40, 60, 80] with x_min = 20, x_max = 80, mean μ = 50, and standard deviation σ = 22.36.",
+        parts: [
+          {
+            key: "a", label: "Part (a)", points: 3,
+            prompt: "Scale x = 60 using Simple Feature Scaling (round to 2 decimal places).",
+            inputs: [{ id: "sfs", label: "Simple Feature Scaled x'", unit: "", expected: 0.75, tol: 0.01 }],
+            solution: "Simple Feature Scaling divides each value by the maximum value for that feature:\nx' = x / x_max = 60 / 80 = 0.75 (ranges between 0 and 1)."
+          },
+          {
+            key: "b", label: "Part (b)", points: 3,
+            prompt: "Scale x = 60 using Min-Max Normalization (MinMaxScaler) (round to 3 decimal places).",
+            inputs: [{ id: "mm", label: "Min-Max Scaled x'", unit: "", expected: 0.667, tol: 0.01 }],
+            solution: "x' = (x_old − x_min) / (x_max − x_min) = (60 − 20) / (80 − 20) = 40 / 60 = 0.667 (fixed range [0, 1])."
+          },
+          {
+            key: "c", label: "Part (c)", points: 4,
+            prompt: "Standardize x = 60 using Z-Score (StandardScaler) (round to 2 decimal places) and interpret what a positive, negative, and zero z-score mean.",
+            inputs: [{ id: "zs", label: "Standardized Z-Score x'", unit: "", expected: 0.45, tol: 0.015 }],
+            scratchpadPlaceholder: "Interpret positive, negative, and zero z-scores...",
+            solution: "• x' = (x − μ) / σ = (60 − 50) / 22.36 = 10 / 22.36 ≈ 0.45.\n• Interpretation (Page 12): Positive z-score: x is greater than the mean; Negative z-score: x is less than the mean; Z-score of 0: x equals the mean."
+          },
+          {
+            key: "d", label: "Part (d)", points: 4,
+            prompt: "In the reviewer's heart_disease.csv example (303 total rows: 143 No Disease = 47.19%, 160 Disease = 52.81%), you perform a Stratified Train-Test Split with test_size=0.2 and stratify=y. Calculate approximately how many rows go into the Test set, how many go into the Train set, and how many 'Disease' rows appear in the Test set (round to nearest integer).",
+            inputs: [
+              { id: "test", label: "Test Rows", unit: "rows", expected: 61, tol: 0.6 },
+              { id: "train", label: "Train Rows", unit: "rows", expected: 242, tol: 0.6 },
+              { id: "dis", label: "Disease Rows in Test", unit: "rows", expected: 32, tol: 0.6 }
+            ],
+            solution: "• Test rows = 0.2 × 303 = 60.6 ≈ 61 rows\n• Train rows = 303 − 61 = 242 rows (80%)\n• Stratified split (stratify=y) ensures the same class distribution in both sets: 52.81% × 61 ≈ 32 Disease rows (and ~29 No Disease rows)."
+          }
+        ]
+      },
+      {
+        id: "ps-5", type: "ps", topic: "u6_ds", ref: "U6 L16 · Pages 10–12",
+        title: "Problem 5: End-to-End Data Preparation, Encoding & Feature Selection Decision",
+        totalPoints: 12,
+        scenario: "You are preparing a dataset with 4 features: `binary_flag` (0/1), `risk_level` (Low, Medium, High), `sensor_type` (Lidar, Camera, Ultrasonic), and `chol` (numerical with extreme outliers and missing values).",
+        parts: [
+          {
+            key: "a", label: "Part (a)", points: 3,
+            prompt: "According to the Encoding Strategy on Page 11, specify how each of the 3 categorical features (`binary_flag`, `risk_level`, `sensor_type`) should be handled, and state how many binary columns `pd.get_dummies()` creates for `sensor_type`.",
+            inputs: [{ id: "cols", label: "Binary Columns Created", unit: "columns", expected: 3, tol: 0.01 }],
+            scratchpadPlaceholder: "Specify encoding strategy for binary_flag, risk_level, sensor_type...",
+            solution: "• binary_flag (binary): stays in 0/1 format.\n• risk_level (ordinal): kept as-is (or Label/Ordinal Encoded) to preserve natural ordering.\n• sensor_type (nominal): use One-Hot Encoding (pd.get_dummies()), creating 3 binary columns (1 = inclusion, 0 = exclusion) for Lidar, Camera, and Ultrasonic."
+          },
+          {
+            key: "b", label: "Part (b)", points: 3,
+            prompt: "Write the exact Python/Pandas methods from Pages 10–11 to: (1) check column data types, (2) drop duplicate rows, and (3) scale `chol` when extreme outliers are present (StandardScaler vs RobustScaler).",
+            inputs: [],
+            scratchpadPlaceholder: "(1) ..., (2) ..., (3) ...",
+            solution: "(1) dataframe.dtypes (and dataframe.astype to convert a data type from one format to another).\n(2) drop_duplicates() (checked via duplicated()).\n(3) RobustScaler (because StandardScaler is not very robust when there are outliers)."
+          },
+          {
+            key: "c", label: "Part (c)", points: 3,
+            prompt: "Compare Filter, Wrapper (RFE), Embedded, and PCA: (1) Which method creates NEW features instead of keeping original representations? (2) Which Embedded method shrinks less important feature coefficients to zero? (3) In Random Forest RFE, what do n_estimators=100 and n_jobs=-1 mean?",
+            inputs: [],
+            scratchpadPlaceholder: "(1) ..., (2) ..., (3) ...",
+            solution: "(1) PCA (Dimensionality Reduction) creates new, uncorrelated features (principal components) by combining existing ones; Feature Selection does not alter the original representation.\n(2) Lasso Regression (L1 Regularization).\n(3) n_estimators=100 builds 100 decision trees in the Random Forest; n_jobs=-1 uses all CPUs."
+          },
+          {
+            key: "d", label: "Part (d)", points: 3,
+            prompt: "In a Filter correlation analysis, Feature A has Pearson R = −0.95 and Feature B has R = +0.02 with the target. Which has the stronger relationship, and what do R = +1.0, R = 0.0, and R = −1.0 represent?",
+            inputs: [],
+            scratchpadPlaceholder: "Stronger feature & meaning of +1.0, 0.0, -1.0...",
+            solution: "• Feature A (R = −0.95) has a much stronger relationship (near-perfect negative correlation) than Feature B (near zero).\n• R = +1.0: Perfect Positive Correlation\n• R = 0.0: No Correlation\n• R = −1.0: Perfect Negative Correlation"
+          }
+        ]
+      }
+    ];
+
+    // ---------------- SECTION 4: MULTIPLE CHOICE (30 ITEMS) ----------------
+    const MCQ_ITEMS = [
+      { id: "mc-1", type: "mcq", topic: "u4", ref: "U4 L12 · Page 1", prompt: "Which component of a robot serves as its 'hands,' performing the actual work such as gripping, hooking, or scooping?", options: ["Manipulator", "End Effectors", "Actuator", "Communicator"], correct: 1, explanation: "End Effectors (Hands): The device at the end of the manipulator's arm that performs the actual work (e.g., grippers, hooks, scoops). (Page 1)" },
+      { id: "mc-2", type: "mcq", topic: "u4", ref: "U4 L12 · Page 1", prompt: "Which actuator drive system is specifically noted as safe in flammable environments such as paint shops and has strong holding strength when stopped (will not sag)?", options: ["Electric Drive", "Pneumatic Drive", "Hydraulic Drive", "Stepper Motor"], correct: 2, explanation: "Hydraulic Drive advantages include strong holding strength when stopped (will not sag) and safe in flammable environments such as paint shops. (Page 1)" },
+      { id: "mc-3", type: "mcq", topic: "u4", ref: "U4 L12 · Page 2", prompt: "Which drive system is common in small robots for fast pick-and-place operations and offers quick response but suffers from noisy operation and weak force capability?", options: ["Hydraulic Drive", "Pneumatic Drive", "Electric Drive", "Harmonic Drive"], correct: 1, explanation: "Pneumatic actuators use compressed air instead of hydraulic fluid. They are common in small robots for fast pick-and-place operations, with quick response but noisy operation and weak force capability. (Page 2)" },
+      { id: "mc-4", type: "mcq", topic: "u4", ref: "U4 L12 · Page 2", prompt: "Which drive system offers the highest precision among actuator types and full control over motion profiles with encoder support, but has fixed parameters (torque, speed require actuator replacement)?", options: ["Electric Drive", "Hydraulic Drive", "Pneumatic Drive", "Single-Acting Cylinder"], correct: 0, explanation: "Electric Drive advantages include highest precision among actuator types and full control over motion profiles with encoder support; disadvantage: fixed parameters (torque, speed require actuator replacement). (Page 2)" },
+      { id: "mc-5", type: "mcq", topic: "u5", ref: "U5 L13 · Page 3", prompt: "What are the two outstanding features of open-loop control systems highlighted in the reviewer?", options: ["High accuracy and disturbance rejection", "Calibration accuracy and stability", "High bandwidth and oscillation resistance", "Feedback path and low sensitivity"], correct: 1, explanation: "Two Outstanding Features of Open-Loop Systems: (1) Calibration Accuracy (depends directly on calibration) and (2) Stability (not usually troubled with problems of instability). (Page 3)" },
+      { id: "mc-6", type: "mcq", topic: "u5", ref: "U5 L13 · Page 3", prompt: "Which everyday appliance is given as the classic example of an open-loop control system operating purely on a time basis?", options: ["Airplane autopilot", "Automatic toaster", "Self-driving cruise controller", "Smart thermostat"], correct: 1, explanation: "Most automatic toasters are open-loop systems controlled by a timer. Control over toast quality (the output) ceases once the timer dial or switch has been set. (Page 3)" },
+      { id: "mc-7", type: "mcq", topic: "u5", ref: "U5 L13 · Page 3", prompt: "Which of the following is a characteristic of feedback in a closed-loop system that represents a potential drawback?", options: ["Reduced effects of nonlinearities", "Increased bandwidth", "Tendency toward oscillation or instability", "Reduced effects of external disturbances or noise"], correct: 2, explanation: "Among the 6 Characteristics of Feedback on Page 3, 'Tendency toward oscillation or instability' is the potential drawback." },
+      { id: "mc-8", type: "mcq", topic: "u5", ref: "U5 L13 · Page 3", prompt: "In the airplane autopilot closed-loop control system example, who is external to the control loop?", options: ["The rudder and ailerons", "The heading sensor", "The human operator who presets the autopilot", "The autopilot mechanism"], correct: 2, explanation: "The human operator who presets the autopilot is external to this control loop. (Page 3)" },
+      { id: "mc-9", type: "mcq", topic: "u5", ref: "U5 L14 · Page 4", prompt: "In robot control system terminology, what is the mathematical difference between the reference (r) and the estimate (y)?", options: ["State (x)", "Control Signal (u)", "Error (e)", "Dynamics"], correct: 2, explanation: "Error: The mathematical difference between the reference and the estimate. (Page 4)" },
+      { id: "mc-10", type: "mcq", topic: "u5", ref: "U5 L14 · Page 4", prompt: "In the self-driving robot cruise controller example, what represents the Control Signal (u)?", options: ["The wheel encoder measurement", "The true physical speed", "The motor voltage produced by the controller", "Environmental friction and air drag"], correct: 2, explanation: "Control Signal (u): The motor voltage produced by the controller to increase or decrease speed. (Page 4)" },
+      { id: "mc-11", type: "mcq", topic: "u6_iot", ref: "U6 L15 · Page 5", prompt: "According to Figure 10, what is the exact formula for the Internet of Things?", options: ["Things + AI + Cloud Computing", "Things + Sensors, Actuators, Controllers + Internet", "Devices + Big Data + Robotics", "Hardware + Software + Cyber Security"], correct: 1, explanation: "Figure 10 states verbatim: Internet of Things = Things + Sensors, Actuators, Controllers + Internet. (Page 5)" },
+      { id: "mc-12", type: "mcq", topic: "u6_iot", ref: "U6 L15 · Page 5", prompt: "Which IoT Potential focuses on building management, more efficient flow, and water or waste management?", options: ["Consumer", "Business", "City Level", "State Level"], correct: 2, explanation: "City Level (Figure 13): Could be of big help in improving building management, more efficient flow, and water or waste management. (Page 5)" },
+      { id: "mc-13", type: "mcq", topic: "u6_iot", ref: "U6 L15 · Page 6", prompt: "During what year did the number of things connected to the Internet exceed the number of people on earth (Cisco IBSG)?", options: ["2003", "2008", "2010", "2015"], correct: 1, explanation: "Figure 14: 'During 2008, the number of things connected to the Internet exceeded the number of people on earth.' (Page 6)" },
+      { id: "mc-14", type: "mcq", topic: "u6_iot", ref: "U6 L15 · Page 6", prompt: "According to the Cisco IBSG chart, how many connected devices were projected by 2020 (and how many per person)?", options: ["12.5 billion (1.84 per person)", "25 billion (3.47 per person)", "50 billion (6.58 per person)", "500 million (0.08 per person)"], correct: 2, explanation: "Figure 14 & 14.2 (Cisco IBSG): By 2020 there will be 50 billion connected devices, or 6.58 connected devices per person (World Population: 7.6 Billion). (Page 6)" },
+      { id: "mc-15", type: "mcq", topic: "u6_iot", ref: "U6 L15 · Page 6", prompt: "According to Figure 15 (2019 data), how much data is created every day, and what percentage of existing digital data was created in the last 2 years?", options: ["2.5 Quintillion bytes/day; 90%", "2.5 Billion bytes/day; 72%", "50 Quintillion bytes/day; 80%", "1.5 Trillion bytes/day; 50%"], correct: 0, explanation: "Figure 15: We create 2.5 Quintillion bytes of data every day; 90% of the digital data that exists today has been created in the last 2 years. (Page 6)" },
+      { id: "mc-16", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 7", prompt: "Which data representation is great for visually impaired people, requires no line of sight, and needs no fixed location, but can be distorted in large areas?", options: ["Text Representation", "Graphics Representation", "Sound Representation", "Moving Images Representation"], correct: 2, explanation: "Sound Representation Advantages: Great for visually impaired people, no 'line of sight' needed, no fixed location required; Disadvantage: Large areas will end up distorting the sound. (Page 7)" },
+      { id: "mc-17", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 7", prompt: "Which formula correctly defines Information in the Data Hierarchy?", options: ["Data + Knowledge", "Data + [Structure] + [Context] + Meaning", "Data + Algorithms + Sensors", "Meaning + Experience + Insights"], correct: 1, explanation: "Page 7 states: Information = Data + Meaning, expanded as Information = Data + [Structure] + [Context] + Meaning." },
+      { id: "mc-18", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "In the 5Vs of Big Data, what does 'Velocity' specifically refer to?", options: ["Scale of data generated", "Different forms of data", "Rate of data streaming and generation", "Certainty and correctness in data"], correct: 2, explanation: "Velocity: Rate of data streaming and generation. (Volume = scale; Variety = different forms; Veracity = certainty and correctness). (Page 8)" },
+      { id: "mc-19", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "According to the reviewer, what percentage of top-performing CEOs agree that competitive advantage depends on who has the most advanced generative AI?", options: ["52.81%", "72%", "80%", "90%"], correct: 1, explanation: "The Role of Data in AI (Page 8): '72% of top-performing CEOs agree that having a competitive advantage depends on who has the most advanced generative AI.'" },
+      { id: "mc-20", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 9", prompt: "Which role specifically builds and maintains an enterprise's data infrastructure—automating data integration, creating efficient storage models, and enhancing quality via pipeline observability?", options: ["Data Analyst", "Data Scientist", "Data Engineer", "Machine Learning Operator"], correct: 2, explanation: "Data engineers are software engineers who build and maintain an enterprise's data infrastructure—automating data integration, creating efficient data storage models and enhancing data quality via pipeline observability. (Page 9)" },
+      { id: "mc-21", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 9", prompt: "Which of the following is NOT one of the four methods of acquiring data according to the US Geological Survey?", options: ["Collecting new data", "Converting or transforming legacy data", "Sharing or exchanging data", "Training neural networks"], correct: 3, explanation: "The 4 USGS methods of acquiring data are: Collecting new data, Converting or transforming legacy data, Sharing or exchanging data, and Purchasing data. (Page 9)" },
+      { id: "mc-22", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 10", prompt: "In Python Pandas, which method returns the number of rows and columns of a dataset (such as (303, 14))?", options: ["dataset.info()", "dataset.shape", "dataset.describe()", "dataset.dtypes"], correct: 1, explanation: "Page 10 code: `dataset.shape # For the Number of Rows and Columns` outputs `(303, 14)`." },
+      { id: "mc-23", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 11", prompt: "Which encoding technique creates a binary column for each group in a nominal categorical variable (done automatically in Pandas via pd.get_dummies())?", options: ["Label Encoding", "One-Hot Encoding", "Ordinal Encoding", "Target Encoding"], correct: 1, explanation: "One-Hot Encoding: Used for nominal variables; creates a binary column representing each group in the category where 1 represents inclusion and 0 represents exclusion (pd.get_dummies()). (Page 11)" },
+      { id: "mc-24", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "Which feature scaling method scales data into a range of [-1, 1]?", options: ["MinMaxScaler", "StandardScaler", "MaxAbsScaler", "Simple Feature Scaling"], correct: 2, explanation: "MaxAbsScaler: Scales data into a range of [-1, 1]. (MinMaxScaler and Simple Feature Scaling use [0, 1]). (Page 12)" },
+      { id: "mc-25", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "Which feature selection category uses statistical techniques (such as Chi-square, ANOVA, or SelectKBest) independently of any ML model—making it fast but ignoring feature interactions?", options: ["Filter Methods", "Wrapper Methods", "Embedded Methods", "Principal Component Analysis"], correct: 0, explanation: "Filter Methods use statistical techniques to evaluate relevance independently of any ML model. Advantage: Fast and computationally inexpensive. Disadvantage: Ignores feature interactions. (Page 12)" },
+      { id: "mc-26", type: "mcq", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "Which Embedded feature selection technique helps specifically with multicollinearity?", options: ["Lasso Regression (L1 Regularization)", "Ridge Regression (L2 Regularization)", "Recursive Feature Elimination", "Variance Thresholding"], correct: 1, explanation: "Ridge Regression (L2 Regularization): Helps with multicollinearity. (Lasso L1 shrinks less important feature coefficients to zero). (Page 12)" },
+      { id: "mc-27", type: "mcq", topic: "u6_ai", ref: "U6 L17 · Page 13", prompt: "Where and when did 'Industrie 4.0' originate?", options: ["USA at CES in 2008", "Germany at the Hannover Messe in 2011", "Japan at Tokyo Robotics Expo in 2015", "UK during Industry 3.0 in 1969"], correct: 1, explanation: "It originated when Germany launched a project under the name 'Industrie 4.0' to digitalize manufacturing at the Hannover Messe in 2011. (Page 13)" },
+      { id: "mc-28", type: "mcq", topic: "u6_ai", ref: "U6 L18 · Page 14", prompt: "Who defined Artificial Intelligence as 'A program that can sense, reason, act, and adapt'?", options: ["John McCarthy", "Merriam-Webster", "Intel", "Wikipedia"], correct: 2, explanation: "Exact quote on Page 14: '\"A program that can sense, reason, act, and adapt.\" — Intel'." },
+      { id: "mc-29", type: "mcq", topic: "u6_ai", ref: "U6 L18 · Page 15", prompt: "In the AI History timeline, who established the foundations of neural networks in 1943, drawing parallels between the brain and computing machines?", options: ["Charles Babbage and Ada Lovelace", "Warren McCulloch and Walter Pitts", "Alan Turing and Edward Feigenbaum", "Ian Goodfellow and Blaise Pascal"], correct: 1, explanation: "1943: Foundations of neural networks established by Warren McCulloch and Walter Pitts, drawing parallels between the brain and computing machines. (Page 15)" },
+      { id: "mc-30", type: "mcq", topic: "u6_ai", ref: "U6 L18 · Page 15", prompt: "According to the Global AI Market Size chart (Fortune Business Insights), what is the projected Global AI Market Size in 2026?", options: ["$20.67 Billion", "$40 Billion", "$202.57 Billion", "$500 Billion"], correct: 2, explanation: "Global Artificial Intelligence (AI) Market Size, 2015–2026 (US$ Billion): $20.67B in 2018 growing to $202.57 Billion in 2026. (Page 15)" }
+    ];
+
+    // ---------------- SECTION 5: TRUE OR FALSE (20 ITEMS) ----------------
+    const TF_ITEMS = [
+      { id: "tf-1", type: "tf", topic: "u4", ref: "U4 L12 · Page 1", prompt: "In a robot, the Manipulator serves as the 'brain' while the Control Computer serves as the 'arm.'", answer: false, explanation: "FALSE — Reversed! The Control Computer / Controller is the 'brain' of the robot, while the Manipulator is the 'arm.' (Page 1)" },
+      { id: "tf-2", type: "tf", topic: "u4", ref: "U4 L12 · Page 1", prompt: "Hydraulic actuators offer constant torque or force regardless of speed changes, and strong holding strength when stopped (will not sag).", answer: true, explanation: "TRUE — Both are exact advantages of a Hydraulic Drive listed on Page 1." },
+      { id: "tf-3", type: "tf", topic: "u4", ref: "U4 L12 · Page 2", prompt: "Pneumatic drives provide the highest precision among actuator types and strong force capability.", answer: false, explanation: "FALSE — Pneumatic drives suffer from lack of precision controls and weak force capability. Electric drives have the highest precision among actuator types. (Page 2)" },
+      { id: "tf-4", type: "tf", topic: "u5", ref: "U5 L13 · Page 3", prompt: "Open-loop control systems measure the output and feed it back to compensate for external disturbances.", answer: false, explanation: "FALSE — In open-loop systems, the output is neither measured nor fed back for comparison with the input, and it cannot compensate for disturbances. (Page 3)" },
+      { id: "tf-5", type: "tf", topic: "u5", ref: "U5 L13 · Page 3", prompt: "Feedback in a closed-loop system increases accuracy and reduces the effects of nonlinearities and external disturbances.", answer: true, explanation: "TRUE — Exact characteristics of feedback listed on Page 3." },
+      { id: "tf-6", type: "tf", topic: "u5", ref: "U5 L14 · Page 4", prompt: "A robot can only ever have a single controller to handle all of its tasks simultaneously.", answer: false, explanation: "FALSE — Page 4 Note: A robot often features multiple controllers for different tasks (e.g., one for cruise control, another for linear arm movement, and one for hand rotation)." },
+      { id: "tf-7", type: "tf", topic: "u5", ref: "U5 L14 · Page 4", prompt: "The primary engineering goal of robot control is to design a controller producing control signal u such that e ≈ 0 and x ≈ r.", answer: true, explanation: "TRUE — Exact Engineering Goal stated on Page 4." },
+      { id: "tf-8", type: "tf", topic: "u6_iot", ref: "U6 L15 · Page 6", prompt: "According to Figure 15, the amount of new technical information more than doubles in size every 2 years.", answer: true, explanation: "TRUE — Exact text in Figure 15 (Page 6): 'The amount of new technical information more than doubles in size every 2 years.'" },
+      { id: "tf-9", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 7", prompt: "In Moving Images representation, missing the beginning does not affect understanding the meaning.", answer: false, explanation: "FALSE — Exact Disadvantage of Moving Images Representation on Page 7: 'If you miss the beginning, you might not understand the meaning.'" },
+      { id: "tf-10", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 8", prompt: "Structured data cannot be displayed in rows, spreadsheets, or relational databases.", answer: false, explanation: "FALSE — Unstructured data cannot be displayed in rows, spreadsheets, or relational databases. Structured data fits neatly into rows and columns with predefined fields. (Page 8)" },
+      { id: "tf-11", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 9", prompt: "Data collection is a broader term than data acquisition because it also includes data purchases, licensing agreements, and transforming legacy data.", answer: false, explanation: "FALSE — Reversed! Data acquisition is the broader term that includes data collection plus partnerships, licensing agreements, data purchases, and the transformation of legacy data. (Page 9)" },
+      { id: "tf-12", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 10", prompt: "For numerical features with missing values, the Median is preferred over the Mean because it is robust to outliers.", answer: true, explanation: "TRUE — Exact rule under Handling Missing Values (Imputation) on Page 10." },
+      { id: "tf-13", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 10", prompt: "In outlier detection, the IQR method flags data points below Q1 − 1.5×IQR or above Q3 + 1.5×IQR as outliers.", answer: true, explanation: "TRUE — Exact IQR outlier bounds stated on Page 10." },
+      { id: "tf-14", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 11", prompt: "Numerical data types in Python must be stored as `object` rather than `float` or `int`.", answer: false, explanation: "FALSE — Page 11 explicitly states: 'Numerical data types must be float or int, not object.'" },
+      { id: "tf-15", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "StandardScaler (Z-score standardization) is very robust when there are extreme outliers in the dataset.", answer: false, explanation: "FALSE — Page 12 states StandardScaler is NOT very robust when there are outliers; RobustScaler is the scaling method that is robust to outliers." },
+      { id: "tf-16", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "Feature selection techniques do not alter the original representation of variables, whereas PCA creates new features by combining existing ones.", answer: true, explanation: "TRUE — Exact distinction stated on Page 12." },
+      { id: "tf-17", type: "tf", topic: "u6_ds", ref: "U6 L16 · Page 12", prompt: "Wrapper methods are faster and computationally cheaper than Filter methods, though they ignore feature interactions.", answer: false, explanation: "FALSE — Reversed! Filter methods are fast and computationally inexpensive but ignore feature interactions; Wrapper methods are more accurate and account for feature interaction, but are computationally expensive and slow. (Page 12)" },
+      { id: "tf-18", type: "tf", topic: "u6_ai", ref: "U6 L17 · Page 13", prompt: "Industry 2.0 (1870) was characterized by mass production, the assembly line, and electrical energy, while Industry 3.0 (1969) introduced automation, computers, and electronics.", answer: true, explanation: "TRUE — Exact descriptions from Figure 20 (Industry 1.0 to 4.0) on Page 13." },
+      { id: "tf-19", type: "tf", topic: "u6_ai", ref: "U6 L18 · Page 14", prompt: "Machine Learning is a subset of Deep Learning, which is a subset of Artificial Intelligence.", answer: false, explanation: "FALSE — Reversed! Deep Learning is a subset of Machine Learning, which is a subset of Artificial Intelligence (Figure 23, Page 14)." },
+      { id: "tf-20", type: "tf", topic: "u6_ai", ref: "U6 L18 · Page 15", prompt: "In 2014, Ian Goodfellow came up with Generative Adversarial Networks (GAN), and in 2016, AlphaGo beat professional Go player Lee Sedol 4-1.", answer: true, explanation: "TRUE — Exact AI History timeline milestones on Page 15." }
+    ];
+
+    const ALL_ITEMS = [
+      ...IDENTIFICATION_ITEMS,
+      ...ENUMERATION_ITEMS,
+      ...PROBLEM_SOLVING_ITEMS,
+      ...MCQ_ITEMS,
+      ...TF_ITEMS
+    ];
+
+    const ITEM_MAP = Object.fromEntries(ALL_ITEMS.map(item => [item.id, item]));
+
+    const SECTIONS = [
+      { key: "id", name: "Identification", desc: "Type or 1-tap Mental Recall Mode for exact reviewer terms.", items: IDENTIFICATION_ITEMS },
+      { key: "enum", name: "Enumeration", desc: "Tap-to-reveal checklists covering all 25 lists & frameworks.", items: ENUMERATION_ITEMS },
+      { key: "ps", name: "Problem Solving", desc: "5 multi-part problems (12–15 pts) with auto-checked math & rubrics.", items: PROBLEM_SOLVING_ITEMS },
+      { key: "mcq", name: "Multiple Choice", desc: "30 high-yield items with verbatim page explanations.", items: MCQ_ITEMS },
+      { key: "tf", name: "True or False", desc: "20 rapid-fire items highlighting exact reviewer corrections.", items: TF_ITEMS },
+      { key: "mistakes", name: "Mistake & Flag Review", desc: "Drill only items you missed, got partial credit on, or flagged.", items: [] }
+    ];
+
+    /* =====================================================================
+       2. PERSISTENT STATE (localStorage) & SESSION RUNTIME STATE
+       ===================================================================== */
+    const STORAGE_KEY = "ecen453_robotics_finals_p1_v1";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            theme: parsed.theme === "light" ? "light" : "dark",
+            instantFeedback: parsed.instantFeedback !== false,
+            answers: parsed.answers && typeof parsed.answers === "object" ? parsed.answers : {},
+            flagged: parsed.flagged && typeof parsed.flagged === "object" ? parsed.flagged : {}
+          };
+        }
+      } catch (err) {
+        // Fallback safely if localStorage is restricted
+      }
+      return { theme: "dark", instantFeedback: true, answers: {}, flagged: {} };
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignore storage quota errors gracefully
+      }
+    }
+
+    // Active runtime state
+    let activeTopic = "all";
+    let session = {
+      mode: null,       // 'id' | 'enum' | 'ps' | 'mcq' | 'tf' | 'mistakes' | 'burst'
+      title: "",
+      queue: [],        // Array of item objects
+      index: 0,
+      isBurst: false,
+      timerSec: 300,
+      timerStart: 300,
+      timerInterval: null,
+      sessionAnswers: {} // Track items answered specifically during this burst/session
+    };
+
+    // Temporary UI state per rendered question (for Mental Recall reveal, accordions, etc.)
+    let uiCache = {};
+
+    /* =====================================================================
+       3. UTILITY HELPERS
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function parseNumericInput(val) {
+      if (val === null || val === undefined) return NaN;
+      const cleaned = String(val).replace(/,/g, "").match(/-?\d+(\.\d+)?/);
+      return cleaned ? parseFloat(cleaned[0]) : NaN;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function filterByTopic(items) {
+      if (activeTopic === "all") return items;
+      return items.filter(i => i.topic === activeTopic);
+    }
+
+    function getMistakeItems() {
+      const pool = filterByTopic(ALL_ITEMS);
+      return pool.filter(item => {
+        const rec = appState.answers[item.id];
+        const isFlagged = !!appState.flagged[item.id];
+        return isFlagged || (rec && (rec.status === "incorrect" || rec.status === "partial"));
+      });
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =====================================================================
+       4. THEME & PREFERENCES
+       ===================================================================== */
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", appState.theme);
+      const btn = document.getElementById("themeToggleBtn");
+      btn.textContent = appState.theme === "dark" ? "☀️ Light" : "🌙 Dark";
+    }
+
+    function syncFeedbackToggles() {
+      const on = appState.instantFeedback;
+      document.getElementById("homeFeedbackIcon").textContent = on ? "✅" : "📝";
+      document.getElementById("homeFeedbackLabel").textContent = on
+        ? "Instant Feedback: ON"
+        : "Exam Mode (Manual Check)";
+      const qBtn = document.getElementById("quizFeedbackToggle");
+      qBtn.classList.toggle("active", on);
+      qBtn.textContent = on ? "⚡ On" : "📝 Exam";
+      qBtn.title = on ? "Instant Feedback is ON" : "Exam Mode: Tap Check/Reveal manually";
+    }
+
+    /* =====================================================================
+       5. DASHBOARD RENDERING
+       ===================================================================== */
+    function renderDashboard() {
+      stopTimer();
+      document.getElementById("homeHeader").classList.remove("hidden");
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("quizView").classList.add("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+
+      // Compute overall stats across all 120 items
+      let answeredCount = 0;
+      let earnedRatioSum = 0;
+      let mistakeBankCount = 0;
+
+      ALL_ITEMS.forEach(item => {
+        const rec = appState.answers[item.id];
+        const flagged = !!appState.flagged[item.id];
+        if (rec) {
+          answeredCount++;
+          const ratio = rec.maxScore > 0 ? (rec.score / rec.maxScore) : (rec.status === "correct" ? 1 : 0);
+          earnedRatioSum += ratio;
+        }
+        if (flagged || (rec && (rec.status === "incorrect" || rec.status === "partial"))) {
+          mistakeBankCount++;
+        }
+      });
+
+      const masteryPct = Math.round((earnedRatioSum / ALL_ITEMS.length) * 100);
+      const accuracyPct = answeredCount > 0 ? Math.round((earnedRatioSum / answeredCount) * 100) : null;
+
+      document.getElementById("statAnswered").textContent = `${answeredCount}/${ALL_ITEMS.length}`;
+      document.getElementById("statAccuracy").textContent = accuracyPct !== null ? `${accuracyPct}%` : "—";
+      document.getElementById("statMissed").textContent = String(mistakeBankCount);
+      document.getElementById("statMasteryPct").textContent = `${masteryPct}%`;
+      document.getElementById("masteryFill").style.width = `${masteryPct}%`;
+
+      // Update Burst CTA subtext for topic filter
+      const filteredAll = filterByTopic(ALL_ITEMS);
+      document.getElementById("topicMatchCount").textContent = `${filteredAll.length} items`;
+      document.getElementById("burstSubText").textContent = activeTopic === "all"
+        ? "8 prioritized unseen & missed questions across all exam formats. Built for transit & short breaks."
+        : `Up to 8 prioritized questions focused on ${TOPIC_LABELS[activeTopic]}.`;
+
+      // Render Topic Pills
+      const pillsEl = document.getElementById("topicPills");
+      pillsEl.innerHTML = TOPICS.map(t => `
+        <button class="topic-pill ${activeTopic === t.key ? "active" : ""}" data-topic="${t.key}">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join("");
+
+      pillsEl.querySelectorAll(".topic-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeTopic = btn.dataset.topic;
+          renderDashboard();
+        });
+      });
+
+      // Render Section Cards
+      const gridEl = document.getElementById("sectionsGrid");
+      gridEl.innerHTML = SECTIONS.map(sec => {
+        const items = sec.key === "mistakes" ? getMistakeItems() : filterByTopic(sec.items);
+        const total = items.length;
+        let done = 0;
+        let mastered = 0;
+        items.forEach(it => {
+          const rec = appState.answers[it.id];
+          if (rec) {
+            done++;
+            if (rec.status === "correct") mastered++;
+          }
+        });
+        const pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+        const isMistake = sec.key === "mistakes";
+
+        return `
+          <button class="mode-card ${isMistake ? "mistake-card" : ""}" data-sec="${sec.key}">
+            <div class="mode-card-top">
+              <span class="mode-name">${escapeHtml(sec.name)}</span>
+              <span class="mode-badge ${isMistake && total > 0 ? "warn" : ""}">${total} ${total === 1 ? "item" : "items"}</span>
+            </div>
+            <div class="mode-desc">${escapeHtml(sec.desc)}</div>
+            <div class="mini-bar-wrap">
+              <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+              <span>${done}/${total} done</span>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      gridEl.querySelectorAll(".mode-card").forEach(card => {
+        card.addEventListener("click", () => startSection(card.dataset.sec));
+      });
+    }
+
+    /* =====================================================================
+       6. SESSION & 5-MIN BURST BUILDER
+       ===================================================================== */
+    function startSection(secKey) {
+      const sec = SECTIONS.find(s => s.key === secKey);
+      if (!sec) return;
+      const queue = secKey === "mistakes" ? getMistakeItems() : filterByTopic(sec.items);
+      if (queue.length === 0) {
+        showToast(secKey === "mistakes" ? "No missed or flagged items in this topic!" : "No items match this topic filter.");
+        return;
+      }
+
+      // Start at first unanswered item if available, otherwise 0
+      const firstUnseenIdx = queue.findIndex(item => !appState.answers[item.id]);
+
+      session = {
+        mode: secKey,
+        title: sec.name,
+        queue,
+        index: firstUnseenIdx >= 0 ? firstUnseenIdx : 0,
+        isBurst: false,
+        timerSec: 0,
+        timerStart: 0,
+        timerInterval: null,
+        sessionAnswers: {}
+      };
+      uiCache = {};
+      openQuizView();
+    }
+
+    function startBurstMode() {
+      const pool = filterByTopic(ALL_ITEMS);
+      if (pool.length === 0) {
+        showToast("No items available for this filter.");
+        return;
+      }
+
+      // Priority ranking: 0 = incorrect, 1 = partial, 2 = unseen, 3 = flagged, 4 = correct
+      function priorityScore(item) {
+        const rec = appState.answers[item.id];
+        const flagged = !!appState.flagged[item.id];
+        if (rec && rec.status === "incorrect") return 0;
+        if (rec && rec.status === "partial") return 1;
+        if (!rec) return 2;
+        if (flagged) return 3;
+        return 4;
+      }
+
+      // Group by type to ensure a well-rounded 8-question sprint
+      const targetQuotas = [
+        { type: "id", count: 2 },
+        { type: "enum", count: 2 },
+        { type: "mcq", count: 2 },
+        { type: "tf", count: 1 },
+        { type: "ps", count: 1 }
+      ];
+
+      const chosen = [];
+      const chosenIds = new Set();
+
+      targetQuotas.forEach(q => {
+        const candidates = shuffleArray(pool.filter(i => i.type === q.type))
+          .sort((a, b) => priorityScore(a) - priorityScore(b));
+        for (let k = 0; k < Math.min(q.count, candidates.length); k++) {
+          chosen.push(candidates[k]);
+          chosenIds.add(candidates[k].id);
+        }
+      });
+
+      // Top up to 8 if a filtered topic lacks some types (e.g., no PS in IoT)
+      if (chosen.length < Math.min(8, pool.length)) {
+        const leftovers = shuffleArray(pool.filter(i => !chosenIds.has(i.id)))
+          .sort((a, b) => priorityScore(a) - priorityScore(b));
+        while (chosen.length < Math.min(8, pool.length) && leftovers.length > 0) {
+          chosen.push(leftovers.shift());
+        }
+      }
+
+      session = {
+        mode: "burst",
+        title: "5-Min Burst Mode",
+        queue: chosen,
+        index: 0,
+        isBurst: true,
+        timerSec: 300,
+        timerStart: 300,
+        timerInterval: null,
+        sessionAnswers: {}
+      };
+      uiCache = {};
+      openQuizView();
+      startBurstTimer();
+    }
+
+    function startBurstTimer() {
+      stopTimer();
+      updateTimerUI();
+      session.timerInterval = setInterval(() => {
+        session.timerSec--;
+        updateTimerUI();
+        if (session.timerSec <= 0) {
+          stopTimer();
+          showToast("Time's up! Showing Burst Summary.");
+          renderSummary(true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (session.timerInterval) {
+        clearInterval(session.timerInterval);
+        session.timerInterval = null;
+      }
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("burstTimerPill");
+      if (!session.isBurst) {
+        pill.classList.add("hidden");
+        return;
+      }
+      pill.classList.remove("hidden", "warn", "danger");
+      pill.textContent = formatTime(session.timerSec);
+      if (session.timerSec <= 20) pill.classList.add("danger");
+      else if (session.timerSec <= 60) pill.classList.add("warn");
+    }
+
+    function openQuizView() {
+      document.getElementById("homeHeader").classList.add("hidden");
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("summaryView").classList.add("hidden");
+      document.getElementById("quizView").classList.remove("hidden");
+      document.getElementById("burstBadge").classList.toggle("hidden", !session.isBurst);
+      updateTimerUI();
+      syncFeedbackToggles();
+      renderCurrentQuestion();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    /* =====================================================================
+       7. ANSWER RECORDING HELPER
+       ===================================================================== */
+    function recordAnswer(itemId, status, score, maxScore, userData) {
+      const payload = { status, score, maxScore, userData, updatedAt: Date.now() };
+      appState.answers[itemId] = payload;
+      session.sessionAnswers[itemId] = payload;
+      saveState();
+    }
+
+    function getRecord(itemId) {
+      return appState.answers[itemId] || null;
+    }
+
+    /* =====================================================================
+       8. RENDER CURRENT QUESTION (DISPATCHER BY TYPE)
+       ===================================================================== */
+    function renderCurrentQuestion() {
+      const item = session.queue[session.index];
+      if (!item) return;
+
+      document.getElementById("qIndexLabel").textContent = `${session.index + 1} / ${session.queue.length}`;
+      document.getElementById("qTopicBadge").textContent = item.ref;
+
+      const flagBtn = document.getElementById("flagBtn");
+      const isFlagged = !!appState.flagged[item.id];
+      flagBtn.classList.toggle("flagged", isFlagged);
+      flagBtn.textContent = isFlagged ? "⚑ Flagged" : "⚑";
+
+      // Update Prev / Next buttons
+      document.getElementById("prevBtn").disabled = session.index === 0;
+      const isLast = session.index === session.queue.length - 1;
+      document.getElementById("nextBtn").textContent = isLast ? "Finish ✓" : "Next →";
+
+      const body = document.getElementById("quizBody");
+      const rec = getRecord(item.id);
+
+      const typeNames = {
+        id: "Identification",
+        enum: "Enumeration",
+        ps: `Problem Solving · ${item.totalPoints || 15} pts`,
+        mcq: "Multiple Choice",
+        tf: "True or False"
+      };
+
+      let statusHtml = "";
+      if (rec && (appState.instantFeedback || uiCache[item.id]?.revealed)) {
+        const label = rec.status === "correct" ? "✓ Correct" : rec.status === "partial" ? "◐ Partial" : "✕ Missed";
+        statusHtml = `<span class="status-pill ${rec.status}">${label}</span>`;
+      }
+
+      let inner = `
+        <div class="card">
+          <div class="type-row" style="margin-bottom:10px;">
+            <span class="type-pill">${escapeHtml(typeNames[item.type])}</span>
+            ${statusHtml}
+          </div>
+      `;
+
+      if (item.type === "id") inner += buildIdentificationHTML(item, rec);
+      else if (item.type === "enum") inner += buildEnumerationHTML(item, rec);
+      else if (item.type === "ps") inner += buildProblemSolvingHTML(item, rec);
+      else if (item.type === "mcq") inner += buildMcqHTML(item, rec);
+      else if (item.type === "tf") inner += buildTfHTML(item, rec);
+
+      inner += `</div>`;
+      body.innerHTML = inner;
+
+      bindQuestionHandlers(item);
+      updateMidActionButton(item);
+    }
+
+    /* ---------------------------------------------------------------------
+       8A. IDENTIFICATION RENDERER & HANDLERS
+       --------------------------------------------------------------------- */
+    function buildIdentificationHTML(item, rec) {
+      const cache = uiCache[item.id] || {};
+      const typed = cache.typed !== undefined ? cache.typed : (rec?.userData?.typed || "");
+      const revealed = !!cache.revealed || (!!rec && appState.instantFeedback);
+      const showSelfGrade = !!cache.mentalMode && revealed;
+
+      let html = `
+        <p class="question-stem">"${escapeHtml(item.prompt)}"</p>
+        <p class="question-hint">Type your answer below, or tap <strong>Reveal Answer</strong> for hands-free Mental Recall while outside.</p>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+          <input id="idInput" class="text-input" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+            placeholder="Type exact term..." value="${escapeHtml(typed)}" />
+          <div class="btn-row">
+            <button id="idCheckBtn" class="btn btn-primary">Check Typed</button>
+            <button id="idMentalBtn" class="btn btn-secondary">👁 Reveal Answer</button>
+          </div>
+        </div>
+      `;
+
+      if (revealed) {
+        const fbClass = rec ? rec.status : "";
+        const aliasList = item.aliases && item.aliases.length
+          ? `<div class="feedback-detail"><strong>Accepted aliases:</strong> ${escapeHtml(item.aliases.join(", "))}</div>`
+          : "";
+        html += `
+          <div class="feedback-box ${fbClass}" style="margin-top:14px;">
+            <div class="feedback-head">
+              <span>${rec ? (rec.status === "correct" ? "✅ Marked Correct" : "❌ Marked Missed") : "👁 Answer Revealed — Grade Yourself"}</span>
+              <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.ref)}</span>
+            </div>
+            <div class="feedback-answer">${escapeHtml(item.answer)}</div>
+            ${aliasList}
+            <div class="feedback-detail"><strong>Exact Reviewer Definition:</strong> "${escapeHtml(item.prompt)}"</div>
+            ${showSelfGrade || !rec ? `
+              <div class="btn-row" style="margin-top:6px;">
+                <button id="idGotItBtn" class="btn btn-correct">✓ Got It</button>
+                <button id="idMissedItBtn" class="btn btn-wrong">✕ Missed It</button>
+              </div>
+            ` : `
+              <div class="btn-row" style="margin-top:4px;">
+                <button id="idGotItBtn" class="btn btn-sm btn-correct">Override: Got It</button>
+                <button id="idMissedItBtn" class="btn btn-sm btn-wrong">Override: Missed It</button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    function checkIdentificationTyped(item) {
+      const inputEl = document.getElementById("idInput");
+      const raw = inputEl ? inputEl.value : "";
+      const norm = normalizeText(raw);
+      if (!norm) {
+        // Empty input -> treat as mental reveal
+        uiCache[item.id] = { ...(uiCache[item.id] || {}), typed: "", revealed: true, mentalMode: true };
+        renderCurrentQuestion();
+        return;
+      }
+
+      const accepted = [item.answer, ...(item.aliases || [])].map(normalizeText);
+      const isMatch = accepted.includes(norm);
+      uiCache[item.id] = { typed: raw, revealed: true, mentalMode: false };
+      recordAnswer(item.id, isMatch ? "correct" : "incorrect", isMatch ? 1 : 0, 1, { typed: raw });
+      renderCurrentQuestion();
+    }
+
+    /* ---------------------------------------------------------------------
+       8B. ENUMERATION RENDERER & HANDLERS
+       --------------------------------------------------------------------- */
+    function buildEnumerationHTML(item, rec) {
+      if (!uiCache[item.id]) {
+        const savedRecalled = rec?.userData?.recalled || [];
+        const savedRevealed = rec?.userData?.revealed || (savedRecalled.length > 0 ? item.items.map((_, i) => i) : []);
+        uiCache[item.id] = {
+          revealed: new Set(savedRevealed),
+          recalled: new Set(savedRecalled),
+          showScratch: false,
+          scratch: rec?.userData?.scratch || ""
+        };
+      }
+      const st = uiCache[item.id];
+      const total = item.items.length;
+      const recalledCount = st.recalled.size;
+      const allRevealed = st.revealed.size >= total;
+
+      let html = `
+        <p class="question-stem">${escapeHtml(item.prompt)}</p>
+        <p class="question-hint">Recite mentally, then tap each row to reveal and mark ✓ for every item you recalled (${recalledCount}/${total} recalled).</p>
+
+        <div class="enum-controls" style="margin:12px 0;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="enumRevealAllBtn" class="btn btn-sm btn-primary">${allRevealed ? "🙈 Hide All" : "👁 Reveal All"}</button>
+            <button id="enumAllRecalledBtn" class="btn btn-sm btn-correct">✓ Recalled All (${total}/${total})</button>
+            <button id="enumScratchToggle" class="btn btn-sm btn-secondary">✏️ Scratchpad</button>
+          </div>
+        </div>
+
+        <div id="enumScratchWrap" class="${st.showScratch ? "" : "hidden"}" style="margin-bottom:12px;">
+          <textarea id="enumScratchInput" class="scratchpad" placeholder="Optional: jot keywords from memory before revealing...">${escapeHtml(st.scratch)}</textarea>
+        </div>
+
+        <div class="enum-list">
+          ${item.items.map((text, idx) => {
+            const isRev = st.revealed.has(idx);
+            const isRec = st.recalled.has(idx);
+            return `
+              <div class="enum-item ${isRev ? "revealed" : ""} ${isRec ? "recalled" : ""}">
+                <button class="enum-tap-area" data-enum-reveal="${idx}">
+                  <span class="enum-num">${idx + 1}</span>
+                  <span class="enum-text ${isRev ? "" : "enum-mask"}">
+                    ${isRev ? escapeHtml(text) : "Tap to reveal item #" + (idx + 1)}
+                  </span>
+                </button>
+                <button class="recall-toggle" data-enum-recall="${idx}" title="Mark as recalled from memory">
+                  ${isRec ? "✓ Got" : "Got?"}
+                </button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      if (item.note && allRevealed) {
+        html += `<div class="enum-note" style="margin-top:12px;">${escapeHtml(item.note)}</div>`;
+      }
+
+      if (rec) {
+        const pct = Math.round((rec.score / rec.maxScore) * 100);
+        html += `
+          <div class="feedback-box ${rec.status}" style="margin-top:14px;">
+            <div class="feedback-head">
+              <span>Recalled: ${rec.score} / ${rec.maxScore} (${pct}%)</span>
+              <span>${rec.status === "correct" ? "✅ Mastered (≥80%)" : rec.status === "partial" ? "◐ Partial (50–79%)" : "❌ Review Needed (<50%)"}</span>
+            </div>
+            <div class="feedback-detail">Reference: ${escapeHtml(item.ref)}</div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function saveEnumerationState(item) {
+      const st = uiCache[item.id];
+      const total = item.items.length;
+      const got = st.recalled.size;
+      const ratio = got / total;
+      const status = ratio >= 0.8 ? "correct" : ratio >= 0.5 ? "partial" : "incorrect";
+      recordAnswer(item.id, status, got, total, {
+        recalled: Array.from(st.recalled),
+        revealed: Array.from(st.revealed),
+        scratch: st.scratch
+      });
+    }
+
+    /* ---------------------------------------------------------------------
+       8C. PROBLEM SOLVING RENDERER & HANDLERS
+       --------------------------------------------------------------------- */
+    function buildProblemSolvingHTML(item, rec) {
+      if (!uiCache[item.id]) {
+        uiCache[item.id] = {
+          values: { ...(rec?.userData?.values || {}) },
+          checked: { ...(rec?.userData?.checked || {}) },
+          openSol: {},
+          rubric: { ...(rec?.userData?.rubric || {}) },
+          notes: { ...(rec?.userData?.notes || {}) }
+        };
+      }
+      const st = uiCache[item.id];
+
+      let html = `
+        <h2 style="margin:0 0 10px;font-size:18px;font-weight:800;line-height:1.35;">${escapeHtml(item.title)}</h2>
+        <div class="ps-scenario">${escapeHtml(item.scenario)}</div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px;">
+      `;
+
+      item.parts.forEach(part => {
+        const solOpen = !!st.openSol[part.key];
+        html += `
+          <div class="ps-part">
+            <div class="ps-part-head">
+              <span class="ps-part-label">${escapeHtml(part.label)}</span>
+              <span class="ps-pts-badge">${part.points} pts</span>
+            </div>
+            <div class="ps-part-prompt">${escapeHtml(part.prompt)}</div>
+        `;
+
+        if (part.inputs && part.inputs.length > 0) {
+          html += `<div class="ps-inputs-grid ${part.inputs.length > 1 ? "multi" : ""}">`;
+          part.inputs.forEach(inp => {
+            const fieldKey = `${part.key}_${inp.id}`;
+            const val = st.values[fieldKey] ?? "";
+            const checkRes = st.checked[fieldKey];
+            const cls = checkRes === true ? "ok" : checkRes === false ? "bad" : "";
+            html += `
+              <div class="ps-field">
+                <label for="ps_${fieldKey}">${escapeHtml(inp.label)}</label>
+                <div class="ps-input-wrap">
+                  <input id="ps_${fieldKey}" class="ps-num-input ${cls}" type="text" inputmode="decimal"
+                    data-ps-field="${fieldKey}" placeholder="Enter number..." value="${escapeHtml(val)}" />
+                  ${inp.unit ? `<span class="ps-unit">${escapeHtml(inp.unit)}</span>` : ""}
+                </div>
+              </div>
+            `;
+          });
+          html += `</div>`;
+        }
+
+        if (part.scratchpadPlaceholder) {
+          const noteVal = st.notes[part.key] || "";
+          html += `<textarea class="scratchpad" data-ps-note="${part.key}" placeholder="${escapeHtml(part.scratchpadPlaceholder)}">${escapeHtml(noteVal)}</textarea>`;
+        }
+
+        html += `
+            <button class="accordion-btn" data-ps-sol="${part.key}">
+              <span>${solOpen ? "Hide Step-by-Step Solution" : "Show Step-by-Step Solution"}</span>
+              <span>${solOpen ? "▲" : "▼"}</span>
+            </button>
+            ${solOpen ? `<div class="solution-body">${escapeHtml(part.solution)}</div>` : ""}
+          </div>
+        `;
+      });
+
+      // Self-Score Rubric Card
+      let earnedTotal = 0;
+      let anyScored = false;
+      item.parts.forEach(p => {
+        if (st.rubric[p.key] !== undefined) {
+          earnedTotal += st.rubric[p.key];
+          anyScored = true;
+        }
+      });
+
+      html += `
+        <div class="rubric-box">
+          <div class="feedback-head">
+            <span>📋 Self-Score Rubric</span>
+            <span style="color:var(--accent);">${earnedTotal} / ${item.totalPoints} pts</span>
+          </div>
+          <div class="feedback-detail" style="margin-top:-4px;">
+            Auto-check numeric answers with <strong>Check Math</strong> below, compare conceptual answers with the solutions, then tap your earned points per part:
+          </div>
+          ${item.parts.map(part => {
+            const half = Math.ceil(part.points / 2);
+            const chosen = st.rubric[part.key];
+            return `
+              <div class="rubric-row">
+                <span class="rubric-label">${escapeHtml(part.label)} (${part.points} pts)</span>
+                <div class="rubric-pts-group">
+                  <button class="r-pt-btn ${chosen === 0 ? "active" : ""}" data-rubric-part="${part.key}" data-rubric-val="0">0</button>
+                  <button class="r-pt-btn ${chosen === half ? "active" : ""}" data-rubric-part="${part.key}" data-rubric-val="${half}">${half}</button>
+                  <button class="r-pt-btn ${chosen === part.points ? "active" : ""}" data-rubric-part="${part.key}" data-rubric-val="${part.points}">${part.points}</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+          <div class="btn-row" style="margin-top:4px;">
+            <button id="psCheckMathBtn" class="btn btn-sm btn-primary">🧮 Check Math</button>
+            <button id="psToggleAllSolBtn" class="btn btn-sm btn-secondary">👁 Toggle All Solutions</button>
+          </div>
+        </div>
+      `;
+
+      if (anyScored && rec) {
+        const pct = Math.round((rec.score / rec.maxScore) * 100);
+        html += `
+          <div class="feedback-box ${rec.status}">
+            <div class="feedback-head">
+              <span>Problem Score Saved: ${rec.score} / ${rec.maxScore} pts (${pct}%)</span>
+              <span>${rec.status === "correct" ? "✅ Strong" : rec.status === "partial" ? "◐ Partial" : "❌ Needs Practice"}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      html += `</div>`;
+      return html;
+    }
+
+    function saveProblemState(item) {
+      const st = uiCache[item.id];
+      let earned = 0;
+      let anyRubric = false;
+      item.parts.forEach(p => {
+        if (st.rubric[p.key] !== undefined) {
+          earned += st.rubric[p.key];
+          anyRubric = true;
+        }
+      });
+      if (anyRubric) {
+        const ratio = earned / item.totalPoints;
+        const status = ratio >= 0.8 ? "correct" : ratio >= 0.5 ? "partial" : "incorrect";
+        recordAnswer(item.id, status, earned, item.totalPoints, {
+          values: st.values,
+          checked: st.checked,
+          rubric: st.rubric,
+          notes: st.notes
+        });
+      }
+    }
+
+    function checkProblemMath(item) {
+      const st = uiCache[item.id];
+      let totalNumFields = 0;
+      let correctNumFields = 0;
+
+      item.parts.forEach(part => {
+        if (!part.inputs || part.inputs.length === 0) return;
+        let partAllCorrect = true;
+        let partAnyEntered = false;
+        part.inputs.forEach(inp => {
+          totalNumFields++;
+          const fieldKey = `${part.key}_${inp.id}`;
+          const parsed = parseNumericInput(st.values[fieldKey]);
+          if (!Number.isNaN(parsed)) partAnyEntered = true;
+          const ok = !Number.isNaN(parsed) && Math.abs(parsed - inp.expected) <= inp.tol;
+          st.checked[fieldKey] = ok;
+          if (ok) correctNumFields++;
+          else partAllCorrect = false;
+        });
+        // Auto-suggest rubric points for pure-computation parts if untouched
+        if (partAnyEntered && !part.scratchpadPlaceholder) {
+          st.rubric[part.key] = partAllCorrect ? part.points : 0;
+        }
+        // Reveal solution when checked
+        st.openSol[part.key] = true;
+      });
+
+      saveProblemState(item);
+      showToast(`Math check: ${correctNumFields}/${totalNumFields} numeric fields correct`);
+      renderCurrentQuestion();
+    }
+
+    /* ---------------------------------------------------------------------
+       8D. MULTIPLE CHOICE RENDERER & HANDLERS
+       --------------------------------------------------------------------- */
+    function buildMcqHTML(item, rec) {
+      const letters = ["A", "B", "C", "D"];
+      const cache = uiCache[item.id] || {};
+      const selected = cache.selected !== undefined ? cache.selected : rec?.userData?.selected;
+      const revealed = appState.instantFeedback ? (rec !== null) : !!cache.revealed;
+
+      let html = `
+        <p class="question-stem" style="margin-bottom:14px;">${escapeHtml(item.prompt)}</p>
+        <div class="options-list">
+          ${item.options.map((opt, idx) => {
+            let cls = "";
+            if (revealed) {
+              if (idx === item.correct) cls = "correct";
+              else if (idx === selected) cls = "wrong";
+            } else if (idx === selected) {
+              cls = "selected";
+            }
+            return `
+              <button class="option-card ${cls}" data-mcq-idx="${idx}">
+                <span class="opt-letter">${letters[idx]}</span>
+                <span>${escapeHtml(opt)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      if (revealed && rec) {
+        html += `
+          <div class="feedback-box ${rec.status}" style="margin-top:14px;">
+            <div class="feedback-head">
+              <span>${rec.status === "correct" ? "✅ Correct!" : "❌ Incorrect"}</span>
+              <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.ref)}</span>
+            </div>
+            <div class="feedback-detail">${escapeHtml(item.explanation)}</div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    /* ---------------------------------------------------------------------
+       8E. TRUE OR FALSE RENDERER & HANDLERS
+       --------------------------------------------------------------------- */
+    function buildTfHTML(item, rec) {
+      const cache = uiCache[item.id] || {};
+      const selected = cache.selected !== undefined ? cache.selected : rec?.userData?.selected;
+      const revealed = appState.instantFeedback ? (rec !== null) : !!cache.revealed;
+
+      function btnClass(val) {
+        if (revealed) {
+          if (val === item.answer) return "correct";
+          if (val === selected) return "wrong";
+          return "";
+        }
+        return selected === val ? "selected" : "";
+      }
+
+      let html = `
+        <p class="question-stem" style="margin-bottom:16px;">${escapeHtml(item.prompt)}</p>
+        <div class="tf-grid">
+          <button class="tf-btn ${btnClass(true)}" data-tf-val="true">✓ TRUE</button>
+          <button class="tf-btn ${btnClass(false)}" data-tf-val="false">✕ FALSE</button>
+        </div>
+      `;
+
+      if (revealed && rec) {
+        html += `
+          <div class="feedback-box ${rec.status}" style="margin-top:14px;">
+            <div class="feedback-head">
+              <span>${rec.status === "correct" ? "✅ Correct!" : "❌ Incorrect"}</span>
+              <span style="font-size:12px;color:var(--text-muted);">${escapeHtml(item.ref)}</span>
+            </div>
+            <div class="feedback-detail">${escapeHtml(item.explanation)}</div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    /* =====================================================================
+       9. BIND DYNAMIC HANDLERS FOR CURRENT QUESTION
+       ===================================================================== */
+    function bindQuestionHandlers(item) {
+      if (item.type === "id") {
+        const inputEl = document.getElementById("idInput");
+        if (inputEl) {
+          inputEl.addEventListener("input", () => {
+            uiCache[item.id] = { ...(uiCache[item.id] || {}), typed: inputEl.value };
+          });
+          inputEl.addEventListener("keydown", e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              checkIdentificationTyped(item);
+            }
+          });
+        }
+        document.getElementById("idCheckBtn")?.addEventListener("click", () => checkIdentificationTyped(item));
+        document.getElementById("idMentalBtn")?.addEventListener("click", () => {
+          uiCache[item.id] = { ...(uiCache[item.id] || {}), revealed: true, mentalMode: true };
+          renderCurrentQuestion();
+        });
+        document.getElementById("idGotItBtn")?.addEventListener("click", () => {
+          const typed = uiCache[item.id]?.typed || "";
+          uiCache[item.id] = { typed, revealed: true, mentalMode: false };
+          recordAnswer(item.id, "correct", 1, 1, { typed });
+          renderCurrentQuestion();
+        });
+        document.getElementById("idMissedItBtn")?.addEventListener("click", () => {
+          const typed = uiCache[item.id]?.typed || "";
+          uiCache[item.id] = { typed, revealed: true, mentalMode: false };
+          recordAnswer(item.id, "incorrect", 0, 1, { typed });
+          renderCurrentQuestion();
+        });
+      }
+
+      if (item.type === "enum") {
+        const st = uiCache[item.id];
+        document.getElementById("enumRevealAllBtn")?.addEventListener("click", () => {
+          if (st.revealed.size >= item.items.length) st.revealed.clear();
+          else item.items.forEach((_, idx) => st.revealed.add(idx));
+          renderCurrentQuestion();
+        });
+        document.getElementById("enumAllRecalledBtn")?.addEventListener("click", () => {
+          item.items.forEach((_, idx) => {
+            st.revealed.add(idx);
+            st.recalled.add(idx);
+          });
+          saveEnumerationState(item);
+          renderCurrentQuestion();
+        });
+        document.getElementById("enumScratchToggle")?.addEventListener("click", () => {
+          st.showScratch = !st.showScratch;
+          renderCurrentQuestion();
+        });
+        document.getElementById("enumScratchInput")?.addEventListener("input", e => {
+          st.scratch = e.target.value;
+        });
+
+        document.querySelectorAll("[data-enum-reveal]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.enumReveal);
+            if (st.revealed.has(idx)) st.revealed.delete(idx);
+            else st.revealed.add(idx);
+            renderCurrentQuestion();
+          });
+        });
+
+        document.querySelectorAll("[data-enum-recall]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.enumRecall);
+            st.revealed.add(idx);
+            if (st.recalled.has(idx)) st.recalled.delete(idx);
+            else st.recalled.add(idx);
+            saveEnumerationState(item);
+            renderCurrentQuestion();
+          });
+        });
+      }
+
+      if (item.type === "ps") {
+        const st = uiCache[item.id];
+        document.querySelectorAll("[data-ps-field]").forEach(inp => {
+          inp.addEventListener("input", () => {
+            st.values[inp.dataset.psField] = inp.value;
+            delete st.checked[inp.dataset.psField];
+          });
+        });
+        document.querySelectorAll("[data-ps-note]").forEach(ta => {
+          ta.addEventListener("input", () => {
+            st.notes[ta.dataset.psNote] = ta.value;
+          });
+        });
+        document.querySelectorAll("[data-ps-sol]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const k = btn.dataset.psSol;
+            st.openSol[k] = !st.openSol[k];
+            renderCurrentQuestion();
+          });
+        });
+        document.querySelectorAll("[data-rubric-part]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            st.rubric[btn.dataset.rubricPart] = Number(btn.dataset.rubricVal);
+            saveProblemState(item);
+            renderCurrentQuestion();
+          });
+        });
+        document.getElementById("psCheckMathBtn")?.addEventListener("click", () => checkProblemMath(item));
+        document.getElementById("psToggleAllSolBtn")?.addEventListener("click", () => {
+          const allOpen = item.parts.every(p => st.openSol[p.key]);
+          item.parts.forEach(p => { st.openSol[p.key] = !allOpen; });
+          renderCurrentQuestion();
+        });
+      }
+
+      if (item.type === "mcq") {
+        document.querySelectorAll("[data-mcq-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.mcqIdx);
+            const isCorrect = idx === item.correct;
+            uiCache[item.id] = { selected: idx, revealed: appState.instantFeedback };
+            recordAnswer(item.id, isCorrect ? "correct" : "incorrect", isCorrect ? 1 : 0, 1, { selected: idx });
+            renderCurrentQuestion();
+          });
+        });
+      }
+
+      if (item.type === "tf") {
+        document.querySelectorAll("[data-tf-val]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const val = btn.dataset.tfVal === "true";
+            const isCorrect = val === item.answer;
+            uiCache[item.id] = { selected: val, revealed: appState.instantFeedback };
+            recordAnswer(item.id, isCorrect ? "correct" : "incorrect", isCorrect ? 1 : 0, 1, { selected: val });
+            renderCurrentQuestion();
+          });
+        });
+      }
+    }
+
+    /* =====================================================================
+       10. STICKY BOTTOM BAR MIDDLE ACTION BUTTON
+       ===================================================================== */
+    function updateMidActionButton(item) {
+      const btn = document.getElementById("midActionBtn");
+      const rec = getRecord(item.id);
+      const cache = uiCache[item.id] || {};
+
+      if (item.type === "id") {
+        const revealed = !!cache.revealed || (!!rec && appState.instantFeedback);
+        btn.textContent = revealed ? "✓ Checked" : "Check / Reveal";
+        btn.onclick = () => {
+          if (!revealed) checkIdentificationTyped(item);
+          else goNext();
+        };
+      } else if (item.type === "enum") {
+        const st = uiCache[item.id];
+        const allRev = st && st.revealed.size >= item.items.length;
+        btn.textContent = allRev ? "Save Checklist" : "Reveal All";
+        btn.onclick = () => {
+          if (!allRev) {
+            item.items.forEach((_, idx) => st.revealed.add(idx));
+            renderCurrentQuestion();
+          } else {
+            saveEnumerationState(item);
+            showToast(`Saved ${st.recalled.size}/${item.items.length} recalled`);
+            renderCurrentQuestion();
+          }
+        };
+      } else if (item.type === "ps") {
+        btn.textContent = "🧮 Check Math";
+        btn.onclick = () => checkProblemMath(item);
+      } else if (item.type === "mcq" || item.type === "tf") {
+        if (!appState.instantFeedback && rec && !cache.revealed) {
+          btn.textContent = "Reveal Check";
+          btn.onclick = () => {
+            uiCache[item.id] = { ...(uiCache[item.id] || {}), revealed: true };
+            renderCurrentQuestion();
+          };
+        } else {
+          btn.textContent = "▦ Navigator";
+          btn.onclick = openNavigatorModal;
+        }
+      }
+    }
+
+    function goPrev() {
+      if (session.index > 0) {
+        session.index--;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    function goNext() {
+      if (session.index < session.queue.length - 1) {
+        session.index++;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        renderSummary(false);
+      }
+    }
+
+    /* =====================================================================
+       11. QUESTION NAVIGATOR DRAWER
+       ===================================================================== */
+    function openNavigatorModal() {
+      const modal = document.getElementById("navModal");
+      document.getElementById("navModalTitle").textContent = `${session.title} (${session.queue.length})`;
+      const grid = document.getElementById("navGrid");
+
+      grid.innerHTML = session.queue.map((item, idx) => {
+        const rec = getRecord(item.id);
+        const flagged = !!appState.flagged[item.id];
+        const statusCls = rec ? rec.status : "";
+        const currCls = idx === session.index ? "current" : "";
+        return `
+          <button class="nav-tile ${statusCls} ${currCls}" data-jump-idx="${idx}">
+            ${idx + 1}
+            ${flagged ? '<span class="flag-dot"></span>' : ""}
+          </button>
+        `;
+      }).join("");
+
+      grid.querySelectorAll("[data-jump-idx]").forEach(tile => {
+        tile.addEventListener("click", () => {
+          session.index = Number(tile.dataset.jumpIdx);
+          closeNavigatorModal();
+          renderCurrentQuestion();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeNavigatorModal() {
+      document.getElementById("navModal").classList.add("hidden");
+    }
+
+    /* =====================================================================
+       12. BURST COMPLETE / SESSION SUMMARY VIEW
+       ===================================================================== */
+    function renderSummary(timedOut) {
+      stopTimer();
+      closeNavigatorModal();
+      document.getElementById("homeHeader").classList.remove("hidden");
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("quizView").classList.add("hidden");
+      const summaryEl = document.getElementById("summaryView");
+      summaryEl.classList.remove("hidden");
+
+      let earnedRatioSum = 0;
+      let answeredCount = 0;
+      const missedInSession = [];
+      const topicWeakness = {};
+
+      session.queue.forEach(item => {
+        const rec = session.isBurst ? (session.sessionAnswers[item.id] || getRecord(item.id)) : getRecord(item.id);
+        if (!topicWeakness[item.topic]) topicWeakness[item.topic] = { total: 0, score: 0 };
+        topicWeakness[item.topic].total++;
+
+        if (rec) {
+          answeredCount++;
+          const ratio = rec.maxScore > 0 ? rec.score / rec.maxScore : (rec.status === "correct" ? 1 : 0);
+          earnedRatioSum += ratio;
+          topicWeakness[item.topic].score += ratio;
+          if (rec.status === "incorrect" || rec.status === "partial") {
+            missedInSession.push(item);
+          }
+        } else {
+          missedInSession.push(item);
+        }
+      });
+
+      const pct = session.queue.length > 0 ? Math.round((earnedRatioSum / session.queue.length) * 100) : 0;
+      const timeUsed = session.isBurst ? formatTime(session.timerStart - session.timerSec) : null;
+
+      const weakRows = Object.entries(topicWeakness)
+        .map(([k, v]) => ({ label: TOPIC_LABELS[k] || k, pct: Math.round((v.score / v.total) * 100), total: v.total }))
+        .sort((a, b) => a.pct - b.pct);
+
+      summaryEl.innerHTML = `
+        <div class="summary-hero">
+          <div style="font-size:13px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">
+            ${session.isBurst ? (timedOut ? "⏱ Time's Up — Burst Complete!" : "⚡ 5-Min Burst Complete!") : `✅ ${escapeHtml(session.title)} Summary`}
+          </div>
+          <div class="summary-score">${pct}%</div>
+          <div style="font-size:14px;opacity:0.95;">
+            ${answeredCount}/${session.queue.length} answered${timeUsed ? ` · Time Used: ${timeUsed}` : ""}
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="section-heading" style="margin-top:0;">
+            <span>Topic Breakdown</span>
+            <span>Lowest first</span>
+          </div>
+          <div class="weak-list">
+            ${weakRows.map(r => `
+              <div class="weak-row">
+                <span>${escapeHtml(r.label)} (${r.total})</span>
+                <span style="color:${r.pct >= 80 ? "var(--correct)" : r.pct >= 50 ? "var(--partial)" : "var(--wrong)"}">${r.pct}%</span>
+              </div>
+            `).join("")}
+          </div>
+        </section>
+
+        <div class="btn-row" style="flex-direction:column;">
+          ${missedInSession.length > 0 ? `
+            <button id="retryMissedBtn" class="btn btn-wrong">🔁 Retry Missed / Unanswered (${missedInSession.length})</button>
+          ` : ""}
+          <button id="anotherBurstBtn" class="btn btn-primary">⚡ Start Another 5-Min Burst</button>
+          <button id="summaryHomeBtn" class="btn btn-secondary">← Back to Dashboard</button>
+        </div>
+      `;
+
+      document.getElementById("retryMissedBtn")?.addEventListener("click", () => {
+        session = {
+          mode: "retry",
+          title: "Missed Items Retry",
+          queue: missedInSession,
+          index: 0,
+          isBurst: false,
+          timerSec: 0,
+          timerStart: 0,
+          timerInterval: null,
+          sessionAnswers: {}
+        };
+        uiCache = {};
+        openQuizView();
+      });
+
+      document.getElementById("anotherBurstBtn")?.addEventListener("click", startBurstMode);
+      document.getElementById("summaryHomeBtn")?.addEventListener("click", renderDashboard);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =====================================================================
+       13. GLOBAL EVENT LISTENERS & INIT
+       ===================================================================== */
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      appState.theme = appState.theme === "dark" ? "light" : "dark";
+      saveState();
+      applyTheme();
+    });
+
+    function toggleFeedbackMode() {
+      appState.instantFeedback = !appState.instantFeedback;
+      saveState();
+      syncFeedbackToggles();
+      showToast(appState.instantFeedback ? "Instant Feedback: ON" : "Exam Mode: Manual Check");
+      if (!document.getElementById("quizView").classList.contains("hidden")) {
+        renderCurrentQuestion();
+      }
+    }
+
+    document.getElementById("homeFeedbackToggle").addEventListener("click", toggleFeedbackMode);
+    document.getElementById("quizFeedbackToggle").addEventListener("click", toggleFeedbackMode);
+    document.getElementById("startBurstBtn").addEventListener("click", startBurstMode);
+    document.getElementById("backHomeBtn").addEventListener("click", renderDashboard);
+    document.getElementById("prevBtn").addEventListener("click", goPrev);
+    document.getElementById("nextBtn").addEventListener("click", goNext);
+
+    document.getElementById("flagBtn").addEventListener("click", () => {
+      const item = session.queue[session.index];
+      if (!item) return;
+      if (appState.flagged[item.id]) {
+        delete appState.flagged[item.id];
+        showToast("Removed flag");
+      } else {
+        appState.flagged[item.id] = true;
+        showToast("Flagged for Mistake Review");
+      }
+      saveState();
+      renderCurrentQuestion();
+    });
+
+    document.getElementById("navDrawerBtn").addEventListener("click", openNavigatorModal);
+    document.getElementById("closeNavModal").addEventListener("click", closeNavigatorModal);
+    document.getElementById("navModal").addEventListener("click", e => {
+      if (e.target.id === "navModal") closeNavigatorModal();
+    });
+    document.getElementById("viewSummaryFromNav").addEventListener("click", () => renderSummary(false));
+
+    // Reset modal controls
+    const resetModal = document.getElementById("resetModal");
+    document.getElementById("resetProgressBtn").addEventListener("click", () => resetModal.classList.remove("hidden"));
+    document.getElementById("cancelResetBtn").addEventListener("click", () => resetModal.classList.add("hidden"));
+    document.getElementById("cancelResetBtn2").addEventListener("click", () => resetModal.classList.add("hidden"));
+    resetModal.addEventListener("click", e => {
+      if (e.target.id === "resetModal") resetModal.classList.add("hidden");
+    });
+    document.getElementById("confirmResetBtn").addEventListener("click", () => {
+      appState.answers = {};
+      appState.flagged = {};
+      saveState();
+      resetModal.classList.add("hidden");
+      showToast("All progress cleared.");
+      renderDashboard();
+    });
+
+    // Keyboard navigation when not focused in a text box
+    document.addEventListener("keydown", e => {
+      const quizOpen = !document.getElementById("quizView").classList.contains("hidden");
+      if (!quizOpen) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (e.key === "ArrowLeft") goPrev();
+      else if (e.key === "ArrowRight") goNext();
+    });
+
+    // Initialize App
+    applyTheme();
+    syncFeedbackToggles();
+    renderDashboard();
+  </script>
+</body>
+</html>
